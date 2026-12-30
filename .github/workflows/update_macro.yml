@@ -1,0 +1,37 @@
+name: Update Macro Data Daily (Free)
+
+on:
+  schedule:
+    # รันอัตโนมัติวันจันทร์-ศุกร์ เวลา 07:30 และ 21:30 น. (เวลาไทย UTC+7)
+    - cron: '30 0 * * 1-5'
+    - cron: '30 14 * * 1-5'
+  workflow_dispatch: # ปุ่มกดสั่งรันเองได้ทุกเมื่อ
+
+permissions:
+  contents: write
+
+jobs:
+  update-macro-json:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install free Python packages
+        run: pip install --no-cache-dir pandas numpy requests yfinance
+
+      - name: Fetch FRED & Yahoo Finance data
+        run: python fetch_macro_data.py --output macro_data.json
+
+      - name: Commit and push macro_data.json
+        run: |
+          git config --local user.name "github-actions[bot]"
+          git config --local user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add macro_data.json
+          git diff --staged --quiet || git commit -m "chore: auto-update macro_data.json"
+          git push
