@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
 """
-Macro Quant Regime Historical Backtest (10–15 Years Real Data) — V3.2.3
+Macro Quant Regime Historical Backtest (10–15 Years Real Data) — V3.2.5
 =======================================================================
 สคริปต์ทดสอบย้อนหลัง (Historical Backtest) ด้วยข้อมูลจริงจาก FRED
 และ Yahoo Finance (ฟรี 100%) โดยใช้สูตรโมเดลเดียวกับ
 `fetch_macro_data.py` และ `macro_regime_board.html` (V3.2.2 Quant Edition)
 
-อัปเกรดใน V3.2.3 (แก้ปัญหา FRED Timeout บน Google Colab):
-  - ใช้ requests.Session() + Browser Headers (HTTP Keep-Alive) ลดการโดน WAF หน่วงเวลา
-  - เพิ่มระบบ Pre-flight Probe ตรวจการเชื่อมต่อ FRED ก่อนรัน (ไม่ปล่อยให้ค้าง Timeout 10 นาที)
-  - รองรับ Official Free FRED API (--fred-api-key หรือตัวแปร FRED_API_KEY)
-    ซึ่งยิงผ่าน api.stlouisfed.org ที่เสถียรและไม่โดนบล็อกบน Google Colab
-  - เพิ่มคำสั่ง --write-workflow สำหรับสร้าง GitHub Actions เพื่อรัน Backtest ฟรีบน GitHub
+อัปเกรดใน V3.2.5 (แก้ปัญหา FRED Read timed out แบบเบ็ดเสร็จ):
+  - ใช้ `requests.get` + User-Agent แบบเดียวกับ `fetch_macro_data.py` (ไม่ใช้ Chrome UA ปลอม)
+  - ขยาย Read Timeout เป็น 45 วินาที สำหรับไฟล์ประวัติย้อนหลัง 20 ปี
+  - เพิ่มระบบ Auto-Fallback ไปใช้ `curl` (HTTP/2) อัตโนมัติทันที หาก `requests` ติด Timeout
+  - พิมพ์ป้ายเวอร์ชัน `[VERSION] V3.2.5` บรรทัดแรกสุดของ Log เพื่อยืนยันว่าอัปเดตไฟล์ทับแล้ว
+  - รองรับ Official Free FRED API (`--fred-api-key` หรือตัวแปร `FRED_API_KEY`)
 
 หลักการป้องกันอคติทางสถิติ (Anti-Look-Ahead Bias Safeguards):
   1. Publication Lag Adjustment: เลื่อนตัวเลขรายเดือน/รายสัปดาห์ตามรอบประกาศจริง
@@ -20,9 +20,9 @@ Macro Quant Regime Historical Backtest (10–15 Years Real Data) — V3.2.3
   4. Total Return (Dividend-Adjusted): ใช้ราคาปรับปันผล + ดอกเบี้ย 3M T-Bill (DGS3MO)
 
 ตัวอย่างคำสั่งรัน:
-  python backtest_macro_regime.py --years 15 --confirm-days 5
-  python backtest_macro_regime.py --years 15 --confirm-days 5 --fred-api-key YOUR_FREE_KEY
-  python backtest_macro_regime.py --write-workflow
+  python -u backtest_macro_regime.py --years 15 --confirm-days 5
+  python -u backtest_macro_regime.py --years 15 --confirm-days 5 --fred-api-key YOUR_FREE_KEY
+  python -u backtest_macro_regime.py --write-workflow
 """
 
 import argparse
@@ -30,6 +30,8 @@ import io
 import json
 import math
 import os
+import shutil
+import subprocess
 import sys
 import time
 from datetime import datetime, timedelta, timezone
@@ -46,6 +48,7 @@ except ImportError:
         "[ERROR] ไม่พบไลบรารี yfinance กรุณาติดตั้งด้วยคำสั่ง:\n"
         "  pip install pandas numpy requests yfinance matplotlib",
         file=sys.stderr,
+        flush=True,
     )
     sys.exit(1)
 
@@ -62,21 +65,16 @@ except ImportError:
 # =============================================================================
 # 1. MODEL SPECIFICATION (EXACT MATCH WITH V3.2.2 QUANT ENGINE)
 # =============================================================================
+SCRIPT_VERSION = "V3.2.5"
 ZSCORE_WINDOW_DAYS = 756   # ~3 ปี (252 วันทำการ x 3)
 MIN_ZSCORE_OBS = 60
 TRANSITIONAL_BAND = 15.0   # โซนรอยต่อ |Growth| < 15 และ |Inflation| < 15
-CONNECT_TIMEOUT = 10
-READ_TIMEOUT = 15
+CONNECT_TIMEOUT = 15
+READ_TIMEOUT = 45
 
-BROWSER_HEADERS = {
-    "User-Agent": (
-        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
-        "AppleWebKit/537.36 (KHTML, like Gecko) "
-        "Chrome/126.0.0.0 Safari/537.36"
-    ),
-    "Accept": "text/csv,application/json,text/plain,*/*",
-    "Accept-Language": "en-US,en;q=0.9",
-    "Connection": "keep-alive",
+# ใช้ User-Agent แบบเดียวกับ fetch_macro_data.py (ผ่าน FRED WAF บน GitHub Actions ได้ปกติ)
+CLEAN_HEADERS = {
+    "User-Agent": "MacroQuantBoard/3.2 (Free FRED CSV Fetcher)",
 }
 
 TIER_MULTIPLIER = {
@@ -162,6 +160,10 @@ on:
         description: 'จำนวนวันทำการยืนยัน Regime (แนะนำ 5)'
         required: true
         default: '5'
+      fred_api_key:
+        description: 'Optional: Free FRED API Key (ปล่อยว่างได้ จะดึง CSV/curl อัตโนมัติ)'
+        required: false
+        default: ''
 
 permissions:
   contents: write
@@ -182,7 +184,17 @@ jobs:
         run: pip install --no-cache-dir pandas numpy requests yfinance matplotlib
 
       - name: Execute Historical Backtest
-        run: python backtest_macro_regime.py --years ${{ github.event.inputs.years || '15' }} --confirm-days ${{ github.event.inputs.confirm_days || '5' }}
+        env:
+          FRED_API_KEY: ${{ github.event.inputs.fred_api_key }}
+        run: |
+          SCRIPT=$(ls backtest_macro_regime*.py 2>/dev/null | head -n 1 || true)
+          if [ -z "$SCRIPT" ]; then
+            echo "[ERROR] ไม่พบไฟล์ backtest_macro_regime.py ในกล่อง repository! รายชื่อไฟล์ที่มีอยู่:"
+            ls -la
+            exit 1
+          fi
+          echo "Running script: $SCRIPT"
+          python -u "$SCRIPT" --years "${{ github.event.inputs.years || '15' }}" --confirm-days "${{ github.event.inputs.confirm_days || '5' }}"
 
       - name: Upload Backtest Artifacts (Charts & CSV)
         uses: actions/upload-artifact@v4
@@ -201,27 +213,38 @@ jobs:
 
 
 # =============================================================================
-# 2. DATA FETCHERS (FRED API + PUBLIC CSV FALLBACK + YAHOO FINANCE)
+# 2. DATA FETCHERS (FRED API + PUBLIC CSV + CURL HTTP/2 FALLBACK + YAHOO)
 # =============================================================================
-def create_http_session() -> requests.Session:
-    sess = requests.Session()
-    sess.headers.update(BROWSER_HEADERS)
-    return sess
+def _parse_fred_csv(text: str, series_id: str) -> pd.Series:
+    cleaned = text.lstrip()
+    if cleaned.startswith("<!DOCTYPE") or cleaned.startswith("<html"):
+        raise ValueError("FRED returned HTML page instead of CSV")
+    df = pd.read_csv(io.StringIO(cleaned))
+    if df.shape[1] < 2:
+        raise ValueError("Invalid FRED CSV format")
+    d_col, v_col = df.columns[0], df.columns[1]
+    df[d_col] = pd.to_datetime(df[d_col], errors="coerce")
+    df[v_col] = pd.to_numeric(df[v_col], errors="coerce")
+    df = df.dropna(subset=[d_col, v_col]).sort_values(d_col)
+    s = pd.Series(df[v_col].values, index=df[d_col], name=series_id)
+    return s[~s.index.duplicated(keep="last")].sort_index()
 
 
 def fetch_fred_series(
-    session: requests.Session,
     series_id: str,
     start_date: str,
     fred_api_key: Optional[str] = None,
+    use_curl: bool = False,
     retries: int = 2,
 ) -> pd.Series:
     """
-    ดึงข้อมูลอนุกรมเวลาย้อนหลังจาก FRED:
-    - หากระบุ `fred_api_key` จะใช้ Official FRED JSON API (api.stlouisfed.org) ซึ่งเร็วและไม่โดนบล็อกบน Colab
-    - หากไม่ระบุ จะใช้ FRED Public CSV (fredgraph.csv) พร้อม Browser Headers และ Retry
+    ดึงข้อมูลอนุกรมเวลาย้อนหลังจาก FRED รองรับ 3 โหมด:
+      1) Official FRED JSON API (เมื่อระบุ --fred-api-key)
+      2) System curl (HTTP/2 native TLS stack — ใช้เป็น Auto-Fallback หาก requests ติด Timeout)
+      3) Plain requests.get ด้วย User-Agent เดียวกับ fetch_macro_data.py
     """
     last_err: Optional[Exception] = None
+    csv_url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series_id}&cosd={start_date}"
 
     for attempt in range(1, retries + 1):
         try:
@@ -233,7 +256,12 @@ def fetch_fred_series(
                     "file_type": "json",
                     "observation_start": start_date,
                 }
-                resp = session.get(url, params=params, timeout=(CONNECT_TIMEOUT, READ_TIMEOUT))
+                resp = requests.get(
+                    url,
+                    params=params,
+                    headers=CLEAN_HEADERS,
+                    timeout=(CONNECT_TIMEOUT, READ_TIMEOUT),
+                )
                 resp.raise_for_status()
                 payload = resp.json()
                 obs = payload.get("observations", [])
@@ -242,34 +270,50 @@ def fetch_fred_series(
                 dates = [o["date"] for o in obs if o.get("value") not in (None, "", ".")]
                 vals = [float(o["value"]) for o in obs if o.get("value") not in (None, "", ".")]
                 s = pd.Series(vals, index=pd.to_datetime(dates), name=series_id)
+                s = s[~s.index.duplicated(keep="last")].sort_index()
+                mode_tag = "FRED-API"
+            elif use_curl:
+                proc = subprocess.run(
+                    [
+                        "curl", "-fsSL",
+                        "--connect-timeout", str(CONNECT_TIMEOUT),
+                        "--max-time", str(READ_TIMEOUT),
+                        csv_url,
+                    ],
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                if proc.returncode != 0:
+                    err_msg = (proc.stderr or f"curl exit {proc.returncode}").strip()
+                    raise ValueError(err_msg)
+                s = _parse_fred_csv(proc.stdout, series_id)
+                mode_tag = "FRED-CURL"
             else:
-                url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series_id}&cosd={start_date}"
-                resp = session.get(url, timeout=(CONNECT_TIMEOUT, READ_TIMEOUT))
-                resp.raise_for_status()
-                text = resp.text.lstrip()
-                if text.startswith("<!DOCTYPE") or text.startswith("<html"):
-                    raise ValueError("FRED returned HTML challenge instead of CSV")
-                df = pd.read_csv(io.StringIO(text))
-                if df.shape[1] < 2:
-                    raise ValueError("Invalid FRED CSV format")
-                d_col, v_col = df.columns[0], df.columns[1]
-                df[d_col] = pd.to_datetime(df[d_col], errors="coerce")
-                df[v_col] = pd.to_numeric(df[v_col], errors="coerce")
-                df = df.dropna(subset=[d_col, v_col]).sort_values(d_col)
-                s = pd.Series(df[v_col].values, index=df[d_col], name=series_id)
+                resp = requests.get(
+                    csv_url,
+                    headers=CLEAN_HEADERS,
+                    timeout=(CONNECT_TIMEOUT, READ_TIMEOUT),
+                )
+                if resp.status_code != 200:
+                    raise ValueError(f"HTTP {resp.status_code}: {resp.text[:120].strip()}")
+                s = _parse_fred_csv(resp.text, series_id)
+                mode_tag = "FRED-CSV"
 
-            s = s[~s.index.duplicated(keep="last")].sort_index()
             if s.empty:
                 raise ValueError("No valid numeric observations")
-            mode_tag = "FRED-API" if fred_api_key else "FRED-CSV"
-            print(f"  [OK] {mode_tag:<8} {series_id:<14} | {len(s):>5} rows | {s.index[0].strftime('%Y-%m-%d')} -> {s.index[-1].strftime('%Y-%m-%d')}")
+            print(
+                f"  [OK] {mode_tag:<9} {series_id:<14} | {len(s):>5} rows | "
+                f"{s.index[0].strftime('%Y-%m-%d')} -> {s.index[-1].strftime('%Y-%m-%d')}",
+                flush=True,
+            )
             return s
         except Exception as exc:
             last_err = exc
             if attempt < retries:
-                time.sleep(1.0 * attempt)
+                time.sleep(1.5 * attempt)
 
-    print(f"  [WARN] FRED {series_id} failed: {last_err}", file=sys.stderr)
+    print(f"  [WARN] FRED {series_id} failed: {last_err}", file=sys.stderr, flush=True)
     return pd.Series(dtype=float, name=series_id)
 
 
@@ -287,7 +331,7 @@ def fetch_yahoo_closes(tickers: List[str], start_date: str) -> Dict[str, pd.Seri
             threads=True,
         )
     except Exception as exc:
-        print(f"  [WARN] Yahoo batch download failed: {exc}", file=sys.stderr)
+        print(f"  [WARN] Yahoo batch download failed: {exc}", file=sys.stderr, flush=True)
         raw = pd.DataFrame()
 
     for sym in tickers:
@@ -312,15 +356,19 @@ def fetch_yahoo_closes(tickers: List[str], start_date: str) -> Dict[str, pd.Seri
                 if not hist.empty and "Close" in hist.columns:
                     s = pd.to_numeric(hist["Close"], errors="coerce").dropna()
             except Exception as exc:
-                print(f"  [WARN] Yahoo {sym} failed: {exc}", file=sys.stderr)
+                print(f"  [WARN] Yahoo {sym} failed: {exc}", file=sys.stderr, flush=True)
 
         if not s.empty:
             if getattr(s.index, "tz", None) is not None:
                 s.index = s.index.tz_localize(None)
             s = s[~s.index.duplicated(keep="last")].sort_index()
-            print(f"  [OK] Yahoo    {sym:<14} | {len(s):>5} rows | {s.index[0].strftime('%Y-%m-%d')} -> {s.index[-1].strftime('%Y-%m-%d')}")
+            print(
+                f"  [OK] Yahoo     {sym:<14} | {len(s):>5} rows | "
+                f"{s.index[0].strftime('%Y-%m-%d')} -> {s.index[-1].strftime('%Y-%m-%d')}",
+                flush=True,
+            )
         else:
-            print(f"  [WARN] Yahoo    {sym:<14} | empty", file=sys.stderr)
+            print(f"  [WARN] Yahoo     {sym:<14} | empty", file=sys.stderr, flush=True)
         out[sym] = s
     return out
 
@@ -437,8 +485,9 @@ def build_historical_dataset(
     confirm_days: int = 1,
     fred_api_key: Optional[str] = None,
 ) -> Tuple[pd.DataFrame, pd.DataFrame, pd.Series]:
-    mode_label = "Official FRED API" if fred_api_key else "FRED Public CSV"
-    print(f"\n=== 1) Downloading Historical Data ({fetch_start} -> {end_date}) [{mode_label}] ===")
+    mode_label = "Official FRED API" if fred_api_key else f"FRED Public CSV (Timeout={READ_TIMEOUT}s)"
+    print(f"[VERSION] backtest_macro_regime.py {SCRIPT_VERSION}", flush=True)
+    print(f"=== 1) Downloading Historical Data ({fetch_start} -> {end_date}) [{mode_label}] ===", flush=True)
 
     fred_ids = [
         "DGS10", "DGS3MO", "T10Y3M", "T10Y2Y", "DFII10", "T10YIE",
@@ -449,38 +498,49 @@ def build_historical_dataset(
         "DCOILWTICO", "DCOILBRENTEU", "DEXJPUS", "DEXTHUS", "VIXCLS",
     ]
 
-    session = create_http_session()
     fred: Dict[str, pd.Series] = {}
+    use_curl = False
 
-    # Pre-flight Probe: ทดสอบดึง 2 ตัวแรกก่อน หาก Timeout ทั้งคู่ให้หยุดทันทีแทนที่จะรอ 10 นาที
-    probe_ids = fred_ids[:2]
-    for fid in probe_ids:
-        fred[fid] = fetch_fred_series(session, fid, fetch_start, fred_api_key=fred_api_key, retries=1)
+    # Pre-flight Probe บนตัวแรก (DGS10) พร้อม Auto-Fallback ไป curl หาก requests ติด Timeout
+    first_id = fred_ids[0]
+    fred[first_id] = fetch_fred_series(first_id, fetch_start, fred_api_key=fred_api_key, use_curl=False, retries=1)
 
-    if all(fred[fid].empty for fid in probe_ids):
+    if fred[first_id].empty and not fred_api_key and shutil.which("curl"):
+        print("  [INFO] FRED CSV ผ่าน Python requests ไม่ตอบสนอง — กำลังสลับทดสอบผ่าน curl (HTTP/2)...", flush=True)
+        fred[first_id] = fetch_fred_series(first_id, fetch_start, fred_api_key=None, use_curl=True, retries=1)
+        if not fred[first_id].empty:
+            use_curl = True
+            print("  [INFO] เชื่อมต่อ FRED ผ่าน curl (HTTP/2) สำเร็จ! จะใช้ curl สำหรับชุดข้อมูลที่เหลือ", flush=True)
+
+    # ทดสอบตัวที่สอง (DGS3MO)
+    second_id = fred_ids[1]
+    fred[second_id] = fetch_fred_series(second_id, fetch_start, fred_api_key=fred_api_key, use_curl=use_curl, retries=2)
+
+    if fred[first_id].empty and fred[second_id].empty:
         print(
             "\n" + "!" * 82 + "\n"
-            "[ABORT] ไม่สามารถเชื่อมต่อ FRED ได้ (IP ของเครื่องนี้ถูก fred.stlouisfed.org หน่วงเวลา/บล็อก)\n"
-            "        หยุดการทำงานทันทีเพื่อไม่ให้เสียเวลารอและป้องกันผล Backtest คลาดเคลื่อน\n\n"
-            "วิธีแก้ที่ทำได้ทันที (เลือก 1 วิธี):\n"
-            "  1) ใส่ Free FRED API Key (ชัวร์ 100% บน Colab — สมัครฟรีที่ fred.stlouisfed.org/docs/api/api_key.html):\n"
-            "     !python backtest_macro_regime.py --years 15 --confirm-days 5 --fred-api-key YOUR_KEY\n"
-            "  2) สุ่ม IP ใหม่บน Colab: กดเมนู Runtime -> Disconnect and delete runtime แล้วรันใหม่\n"
-            "  3) รันบน GitHub Actions (ไม่ต้องใช้ API Key): ใช้สคริปต์นี้ในกล่อง macro-board เดิมของคุณ\n"
+            f"[ABORT] ({SCRIPT_VERSION}) ไม่สามารถเชื่อมต่อ FRED ได้ทั้งผ่าน requests และ curl\n"
+            "        สาเหตุ: เซิร์ฟเวอร์ fred.stlouisfed.org กำลังหน่วงเวลาหรือบล็อกกลุ่ม IP Cloud ชั่วคราว\n\n"
+            "วิธีแก้ที่ชัวร์ 100% (ใช้ Free FRED API Key ผ่าน api.stlouisfed.org ซึ่งไม่โดนบล็อก):\n"
+            "  1) สมัครรับ API Key ฟรี (1 นาที): https://fred.stlouisfed.org/docs/api/api_key.html\n"
+            "  2) บน GitHub Actions: กด Run workflow แล้ววาง API Key ในช่อง 'fred_api_key'\n"
+            "  3) บน Google Colab: รันด้วย --fred-api-key YOUR_FREE_KEY\n"
             + "!" * 82,
             file=sys.stderr,
+            flush=True,
         )
         sys.exit(2)
 
     for fid in fred_ids[2:]:
-        fred[fid] = fetch_fred_series(session, fid, fetch_start, fred_api_key=fred_api_key, retries=2)
+        fred[fid] = fetch_fred_series(fid, fetch_start, fred_api_key=fred_api_key, use_curl=use_curl, retries=2)
 
     fred_ok = sum(1 for s in fred.values() if not s.empty)
     if fred_ok < 15:
         print(
             f"\n[ABORT] ดึงข้อมูลจาก FRED สำเร็จเพียง {fred_ok}/{len(fred_ids)} ตัว (ต่ำกว่าเกณฑ์ขั้นต่ำ 15 ตัว)\n"
-            "        กรุณารันใหม่ด้วย --fred-api-key หรือรันผ่าน GitHub Actions ครับ",
+            "        กรุณารันใหม่โดยใส่ Free FRED API Key ครับ",
             file=sys.stderr,
+            flush=True,
         )
         sys.exit(2)
 
@@ -548,7 +608,7 @@ def build_historical_dataset(
     raw_map["core_pce_yoy"] = (fred["PCEPILFE"].pct_change(12, fill_method=None) * 100.0).dropna() if not fred["PCEPILFE"].empty else pd.Series(dtype=float)
     raw_map["unrate"] = fred["UNRATE"]
 
-    print(f"\n=== 2) Computing Daily Quant Scores (Pub-Lag: {'ON' if use_pub_lag else 'OFF'} | Confirm: {confirm_days}D) ===")
+    print(f"\n=== 2) Computing Daily Quant Scores (Pub-Lag: {'ON' if use_pub_lag else 'OFF'} | Confirm: {confirm_days}D) ===", flush=True)
     roc1m_map: Dict[str, pd.Series] = {}
     roc3m_map: Dict[str, pd.Series] = {}
     zscore_map: Dict[str, pd.Series] = {}
@@ -872,7 +932,7 @@ def save_markdown_report(
     p4_dd = pivot_matrix(metrics_4, "Cond_MaxDD", REGIME_ORDER_4)
 
     md = [
-        "# Macro Quant Regime Historical Backtest Report (V3.2.3)",
+        f"# Macro Quant Regime Historical Backtest Report ({SCRIPT_VERSION})",
         "",
         f"- **Test Window:** `{meta_info['start_date']}` ถึง `{meta_info['end_date']}` ({meta_info['trading_days']} วันทำการ / {meta_info['years']:.1f} ปี)",
         f"- **BTC-USD Coverage:** `{meta_info['btc_start']}` ถึง `{meta_info['end_date']}` ({meta_info['btc_days']} วันทำการ)",
@@ -920,7 +980,7 @@ def plot_backtest_charts(
     meta_info: dict,
 ) -> None:
     if not HAS_MPL:
-        print("  [INFO] ไม่พบ matplotlib — ข้ามการสร้างไฟล์รูปกราฟ")
+        print("  [INFO] ไม่พบ matplotlib — ข้ามการสร้างไฟล์รูปกราฟ", flush=True)
         return
 
     plt.style.use("dark_background")
@@ -1011,7 +1071,7 @@ def plot_backtest_charts(
     plt.tight_layout(rect=[0, 0, 1, 0.95])
     fig.savefig(out_png, dpi=150, facecolor="#020617")
     plt.close(fig)
-    print(f"  [OK] บันทึกกราฟสรุป 4 พาเนลที่: {out_png}")
+    print(f"  [OK] บันทึกกราฟสรุป 4 พาเนลที่: {out_png}", flush=True)
 
 
 def write_backtest_workflow() -> None:
@@ -1020,7 +1080,7 @@ def write_backtest_workflow() -> None:
     wf_path = os.path.join(wf_dir, "run_backtest.yml")
     with open(wf_path, "w", encoding="utf-8") as f:
         f.write(GITHUB_BACKTEST_WORKFLOW_YAML)
-    print(f"[DONE] สร้างไฟล์ GitHub Actions Workflow สำหรับ Backtest เรียบร้อยที่: {wf_path}")
+    print(f"[DONE] สร้างไฟล์ GitHub Actions Workflow สำหรับ Backtest เรียบร้อยที่: {wf_path}", flush=True)
 
 
 # =============================================================================
@@ -1033,7 +1093,7 @@ def main() -> None:
     parser.add_argument("--end", type=str, default=None, help="ระบุวันสิ้นสุดเอง เช่น 2026-12-31 (default: วันนี้)")
     parser.add_argument("--confirm-days", type=int, default=1, help="จำนวนวันทำการต่อเนื่องก่อนเปลี่ยน Regime (default: 1, แนะนำ 5)")
     parser.add_argument("--tc-bps", type=float, default=10.0, help="ต้นทุนการซื้อขายฝั่งละ bps สำหรับพอร์ต Playbook (default: 10.0)")
-    parser.add_argument("--fred-api-key", type=str, default=os.environ.get("FRED_API_KEY", ""), help="Free FRED API Key สำหรับแก้ปัญหา FRED CSV Timeout บน Google Colab")
+    parser.add_argument("--fred-api-key", type=str, default=os.environ.get("FRED_API_KEY", ""), help="Free FRED API Key สำหรับแก้ปัญหา FRED CSV Timeout")
     parser.add_argument("--no-lag", action="store_true", help="ปิด Publication Lag (ใช้เฉพาะเปรียบเทียบ Look-Ahead Bias)")
     parser.add_argument("--out-dir", type=str, default="backtest_output", help="โฟลเดอร์เก็บผลลัพธ์ CSV/Markdown/PNG")
     parser.add_argument("--write-workflow", action="store_true", help="สร้างไฟล์ .github/workflows/run_backtest.yml สำหรับรัน Backtest ฟรีบน GitHub Actions")
@@ -1074,6 +1134,7 @@ def main() -> None:
 
     btc_valid = rets_win["BTC-USD"].dropna()
     meta_info = {
+        "version": SCRIPT_VERSION,
         "start_date": sig_5_exec.index[0].strftime("%Y-%m-%d"),
         "end_date": sig_5_exec.index[-1].strftime("%Y-%m-%d"),
         "trading_days": int(len(sig_5_exec)),
@@ -1083,7 +1144,7 @@ def main() -> None:
         "pub_lag": "ON (Point-in-Time Approx)" if use_pub_lag else "OFF (Warning: Look-Ahead Risk)",
         "confirm_days": max(1, args.confirm_days),
         "tc_bps": args.tc_bps,
-        "fred_source": "Official FRED API" if api_key else "FRED Public CSV",
+        "fred_source": "Official FRED API" if api_key else "FRED Public CSV / curl",
     }
 
     print("\n" + "=" * 86)
@@ -1130,7 +1191,7 @@ def main() -> None:
     with open(os.path.join(args.out_dir, "backtest_meta.json"), "w", encoding="utf-8") as f:
         json.dump(meta_info, f, ensure_ascii=False, indent=2)
 
-    print(f"\n[DONE] บันทึกผลลัพธ์ทั้งหมดเรียบร้อยในโฟลเดอร์: ./{args.out_dir}/")
+    print(f"\n[DONE] บันทึกผลลัพธ์ทั้งหมดเรียบร้อยในโฟลเดอร์: ./{args.out_dir}/", flush=True)
 
 
 if __name__ == "__main__":
