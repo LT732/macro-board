@@ -86,12 +86,12 @@
                 Macro Economics Quant Regime &amp; Investment Thesis Board
               </h1>
               <span class="text-[10px] font-mono font-semibold uppercase px-2 py-0.5 rounded-full bg-violet-500/15 text-violet-300 border border-violet-500/30">
-                V3.2 Quant Edition
+                V3.2.1 Quant Edition
               </span>
             </div>
             <div class="flex items-center gap-2 flex-wrap text-xs">
               <!-- Active Regime Badge -->
-              <span id="hdrRegimeBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg font-mono font-bold border text-[11px]">
+              <span id="hdrRegimeBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg font-mono font-bold border text-[11px] bg-amber-500/15 text-amber-300 border-amber-500/35">
                 🟠 REFLATION / TIGHTENING
               </span>
               <!-- Confirmed / Transitional Status -->
@@ -139,16 +139,16 @@
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pt-2.5 border-t border-slate-800">
         <!-- 4 Tabs -->
         <nav class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-          <button id="tabBtn_regime" onclick="switchTab('regime')" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-semibold transition">
+          <button id="tabBtn_regime" onclick="switchTab('regime')" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-semibold transition bg-emerald-600 text-white">
             1. Regime &amp; Cross-Asset
           </button>
-          <button id="tabBtn_thesis" onclick="switchTab('thesis')" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-semibold transition">
+          <button id="tabBtn_thesis" onclick="switchTab('thesis')" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-semibold transition bg-slate-950 text-slate-300 border border-slate-800">
             2. Thesis &amp; Invalidation
           </button>
-          <button id="tabBtn_quant" onclick="switchTab('quant')" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-semibold transition">
+          <button id="tabBtn_quant" onclick="switchTab('quant')" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-semibold transition bg-slate-950 text-slate-300 border border-slate-800">
             3. Quant Matrix (RoC &amp; Z-Score)
           </button>
-          <button id="tabBtn_checklist" onclick="switchTab('checklist')" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-semibold transition">
+          <button id="tabBtn_checklist" onclick="switchTab('checklist')" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-semibold transition bg-slate-950 text-slate-300 border border-slate-800">
             4. Daily Checklist (16 Items)
           </button>
         </nav>
@@ -163,6 +163,15 @@
         </div>
       </div>
     </header>
+
+    <!-- Runtime Error Diagnostics Banner (hidden unless JS catches an error) -->
+    <div id="runtimeErrorBanner" class="hidden bg-rose-950/90 border border-rose-500/60 rounded-2xl p-3.5 text-xs text-rose-200 flex items-center justify-between gap-3">
+      <div>
+        <div class="font-bold text-rose-100">⚠️ พบข้อผิดพลาดขณะประมวลผลสคริปต์ (Runtime Error)</div>
+        <div id="runtimeErrorMsg" class="font-mono text-[11px] text-rose-300 mt-0.5">--</div>
+      </div>
+      <button onclick="resetLocalCache()" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-semibold shrink-0">ล้างแคช &amp; รีโหลด</button>
+    </div>
 
     <!-- ==================== TAB 1: REGIME & CROSS-ASSET ==================== -->
     <main id="tabPanel_regime" class="space-y-4">
@@ -183,7 +192,7 @@
 
         <!-- Regime Banner + 3 Gauges Row -->
         <div class="grid grid-cols-1 xl:grid-cols-12 gap-3.5 items-stretch">
-          <div id="heroRegimeBox" class="xl:col-span-5 rounded-2xl p-4 border transition-all flex flex-col justify-center min-w-0">
+          <div id="heroRegimeBox" class="xl:col-span-5 rounded-2xl p-4 border border-amber-500/40 bg-amber-500/15 text-amber-300 transition-all flex flex-col justify-center min-w-0">
             <div class="flex items-center justify-between gap-3 flex-wrap">
               <div class="flex items-center gap-3 min-w-0">
                 <span id="heroEmoji" class="text-3xl shrink-0">🟠</span>
@@ -277,13 +286,13 @@
 
           <!-- Toggle Controls + Fullscreen Button -->
           <div class="flex flex-wrap items-center gap-1.5">
-            <button id="btnMapOptLabels" onclick="toggleMapOpt('showLabels')" class="px-2.5 py-1.5 rounded-xl text-xs font-medium border transition">
+            <button id="btnMapOptLabels" onclick="toggleMapOpt('showLabels')" class="px-2.5 py-1.5 rounded-xl text-xs font-medium border border-slate-800 bg-slate-950 text-slate-300 transition">
               🏷️ แสดงป้ายพิกัด (Labels)
             </button>
-            <button id="btnMapOptRaw" onclick="toggleMapOpt('showRaw')" class="px-2.5 py-1.5 rounded-xl text-xs font-medium border transition">
+            <button id="btnMapOptRaw" onclick="toggleMapOpt('showRaw')" class="px-2.5 py-1.5 rounded-xl text-xs font-medium border border-slate-800 bg-slate-950 text-slate-300 transition">
               🎯 แสดงจุด Raw vs 20D EMA
             </button>
-            <button id="btnMapOptAssets" onclick="toggleMapOpt('showAssets')" class="px-2.5 py-1.5 rounded-xl text-xs font-medium border transition">
+            <button id="btnMapOptAssets" onclick="toggleMapOpt('showAssets')" class="px-2.5 py-1.5 rounded-xl text-xs font-medium border border-slate-800 bg-slate-950 text-slate-300 transition">
               💼 แสดงสินทรัพย์เด่นในโซน
             </button>
             <button onclick="openMapModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-sky-600 hover:bg-sky-500 text-white transition active:scale-95">
@@ -310,9 +319,7 @@
 
         <!-- Large Responsive SVG Container -->
         <div class="relative w-full bg-slate-950/75 border border-slate-800 rounded-2xl p-2 sm:p-4 flex items-center justify-center overflow-hidden">
-          <svg id="trajectorySvg" viewBox="0 0 880 560" class="w-full h-auto max-h-[560px] min-h-[300px] sm:min-h-[460px] select-none">
-            <!-- Rendered dynamically by renderTrajectorySvg() -->
-          </svg>
+          <svg id="trajectorySvg" viewBox="0 0 880 560" class="w-full h-auto max-h-[560px] min-h-[300px] sm:min-h-[460px] select-none"></svg>
           <!-- Hover Tooltip -->
           <div id="svgTooltip" class="hidden absolute z-20 pointer-events-none bg-slate-900/95 border border-slate-600 rounded-xl px-3 py-2 text-xs font-mono text-slate-100 shadow-2xl"></div>
         </div>
@@ -333,7 +340,7 @@
             <h2 class="text-sm sm:text-base font-bold text-white">Cross-Asset Confirmation &amp; Divergence Panel</h2>
             <p class="text-xs text-slate-400">ตรวจสอบว่าราคาตลาดจริงยืนยัน (Confirm) หรือขัดแย้ง (Diverge) กับตัวเลข Macro</p>
           </div>
-          <div id="crossAssetMeterBadge" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold border self-start md:self-auto">
+          <div id="crossAssetMeterBadge" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-700 self-start md:self-auto">
             --
           </div>
         </div>
@@ -354,7 +361,7 @@
               <h2 class="text-sm sm:text-base font-bold text-white">Funding &amp; Liquidity Stress</h2>
               <p class="text-xs text-slate-400">ตรวจจับภาวะตึงตัวของระบบธนาคารและตลาด Repo (FRED)</p>
             </div>
-            <span id="fundingOverallBadge" class="text-xs font-mono font-semibold px-2.5 py-1 rounded-lg border">--</span>
+            <span id="fundingOverallBadge" class="text-xs font-mono font-semibold px-2.5 py-1 rounded-lg border border-slate-700">--</span>
           </div>
           <div id="fundingGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
         </div>
@@ -380,10 +387,7 @@
 
     <!-- ==================== TAB 2: THESIS & INVALIDATION ==================== -->
     <main id="tabPanel_thesis" class="hidden space-y-4">
-      <!-- Automated Invalidation Status Banner -->
-      <div id="thesisStatusBanner" class="rounded-2xl p-4 border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <!-- Rendered by JS -->
-      </div>
+      <div id="thesisStatusBanner" class="rounded-2xl p-4 border flex flex-col sm:flex-row sm:items-center justify-between gap-3"></div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <!-- Left 5 Cols: Structured Investment Thesis Card -->
@@ -431,10 +435,8 @@
             </div>
           </div>
 
-          <!-- Active Rules List -->
           <div id="rulesListContainer" class="space-y-2.5"></div>
 
-          <!-- Add New Trigger Form -->
           <form onsubmit="addInvalidationRule(event)" class="bg-slate-950/80 border border-slate-800 rounded-xl p-3.5 space-y-3">
             <div class="text-xs font-semibold text-slate-300">+ เพิ่มกฎ Invalidation Trigger ใหม่</div>
             <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 text-xs">
@@ -601,7 +603,7 @@
     </main>
 
     <footer class="text-center text-[11px] text-slate-500 pb-4">
-      Macro Economics Quant Regime &amp; Investment Thesis Board (V3.2 Quant Edition) • Auto-saved to localStorage
+      Macro Economics Quant Regime &amp; Investment Thesis Board (V3.2.1 Quant Edition) • Auto-saved to localStorage
     </footer>
   </div>
 
@@ -640,8 +642,22 @@
 
   <!-- ==================== JAVASCRIPT APPLICATION ==================== -->
   <script>
+    // Global fail-safe error reporter
+    function showRuntimeError(msg) {
+      const box = document.getElementById('runtimeErrorBanner');
+      const txt = document.getElementById('runtimeErrorMsg');
+      if (box && txt) {
+        txt.textContent = String(msg || 'Unknown runtime error');
+        box.classList.remove('hidden');
+      }
+    }
+
+    window.addEventListener('error', function (e) {
+      showRuntimeError((e && e.message ? e.message : 'Script error') + (e && e.lineno ? ' (Line ' + e.lineno + ')' : ''));
+    });
+
     // =========================================================================
-    // 1. EMBEDDED DEFAULT_MACRO_DATA (EXACT SCHEMA FOR macro_data.json V3.2)
+    // 1. EMBEDDED DEFAULT_MACRO_DATA (EXACT SCHEMA FOR macro_data.json)
     // =========================================================================
     const DEFAULT_MACRO_DATA = {
       meta: {
@@ -809,9 +825,10 @@
     ];
 
     // =========================================================================
-    // 3. STATE MANAGEMENT & PERSISTENCE
+    // 3. STATE MANAGEMENT & FAIL-SAFE PERSISTENCE
     // =========================================================================
-    const STORAGE_KEY = 'macro_quant_regime_board_v3_1';
+    const STORAGE_KEY = 'macro_quant_regime_board_v3_2';
+    const LEGACY_STORAGE_KEY = 'macro_quant_regime_board_v3_1';
 
     const DEFAULT_THESIS = {
       title: 'Reflation Selective Positioning — เน้นหุ้น Value/Energy & Short T-Bills',
@@ -850,53 +867,96 @@
       return JSON.parse(JSON.stringify(obj));
     }
 
-    function clamp(v, min = -100, max = 100) {
+    function safeNum(v, fallback = 0) {
       const n = Number(v);
-      if (isNaN(n)) return 0;
+      return Number.isFinite(n) ? n : fallback;
+    }
+
+    function clamp(v, min = -100, max = 100) {
+      const n = safeNum(v, 0);
       return Math.max(min, Math.min(max, n));
     }
 
     function mergeMacroData(base, incoming) {
       const out = deepClone(base);
       if (!incoming || typeof incoming !== 'object') return out;
-      if (incoming.meta) out.meta = { ...out.meta, ...incoming.meta };
-      if (incoming.regime) {
+      if (incoming.meta && typeof incoming.meta === 'object') {
+        out.meta = { ...out.meta, ...incoming.meta };
+      }
+      if (incoming.regime && typeof incoming.regime === 'object') {
+        const scIn = incoming.regime.scores || {};
         out.regime = {
           ...out.regime,
           ...incoming.regime,
-          scores: { ...out.regime.scores, ...(incoming.regime.scores || {}) }
+          days_in_regime: safeNum(incoming.regime.days_in_regime, out.regime.days_in_regime),
+          confidence_pct: safeNum(incoming.regime.confidence_pct, out.regime.confidence_pct),
+          scores: {
+            growth_raw: safeNum(scIn.growth_raw, out.regime.scores.growth_raw),
+            inflation_raw: safeNum(scIn.inflation_raw, out.regime.scores.inflation_raw),
+            liquidity_raw: safeNum(scIn.liquidity_raw, out.regime.scores.liquidity_raw),
+            growth_ema20: safeNum(scIn.growth_ema20, out.regime.scores.growth_ema20),
+            inflation_ema20: safeNum(scIn.inflation_ema20, out.regime.scores.inflation_ema20),
+            liquidity_ema20: safeNum(scIn.liquidity_ema20, out.regime.scores.liquidity_ema20)
+          }
         };
         if (Array.isArray(incoming.regime.trajectory) && incoming.regime.trajectory.length >= 2) {
-          out.regime.trajectory = deepClone(incoming.regime.trajectory);
+          out.regime.trajectory = incoming.regime.trajectory.map((pt, idx) => ({
+            label: String(pt && pt.label ? pt.label : `T${idx}`),
+            date: String(pt && pt.date ? pt.date : '--'),
+            growth: safeNum(pt && pt.growth, 0),
+            inflation: safeNum(pt && pt.inflation, 0),
+            liquidity: safeNum(pt && pt.liquidity, 0)
+          }));
         }
       }
-      if (incoming.indicators) {
+      if (incoming.indicators && typeof incoming.indicators === 'object') {
         Object.keys(out.indicators).forEach(k => {
-          if (incoming.indicators[k]) {
-            // Preserve canonical V3.2 structural config (axis, weight, direction, tier, unit)
-            // so legacy localStorage/JSON never puts Gold back into the Inflation axis
-            const canonical = out.indicators[k];
+          const inc = incoming.indicators[k];
+          if (inc && typeof inc === 'object') {
+            const c = out.indicators[k];
             out.indicators[k] = {
-              ...canonical,
-              ...incoming.indicators[k],
-              axis: canonical.axis,
-              weight: canonical.weight,
-              direction: canonical.direction,
-              tier: canonical.tier,
-              unit: canonical.unit
+              ...c,
+              ...inc,
+              value: safeNum(inc.value, c.value),
+              roc_1m: safeNum(inc.roc_1m, c.roc_1m),
+              roc_3m: safeNum(inc.roc_3m, c.roc_3m),
+              z_score: safeNum(inc.z_score, c.z_score),
+              axis: c.axis,
+              weight: c.weight,
+              direction: c.direction,
+              tier: c.tier,
+              unit: c.unit
             };
           }
         });
       }
-      if (incoming.cross_asset) {
+      if (incoming.cross_asset && typeof incoming.cross_asset === 'object') {
         Object.keys(out.cross_asset).forEach(k => {
-          if (incoming.cross_asset[k]) {
-            out.cross_asset[k] = { ...out.cross_asset[k], ...incoming.cross_asset[k] };
+          const inc = incoming.cross_asset[k];
+          if (inc && typeof inc === 'object') {
+            const c = out.cross_asset[k];
+            out.cross_asset[k] = {
+              ...c,
+              ...inc,
+              value: safeNum(inc.value, c.value),
+              roc_1m: safeNum(inc.roc_1m, c.roc_1m),
+              roc_3m: safeNum(inc.roc_3m, c.roc_3m),
+              z_score: safeNum(inc.z_score, c.z_score)
+            };
           }
         });
       }
-      if (incoming.valuation_bridge) {
-        out.valuation_bridge = { ...out.valuation_bridge, ...incoming.valuation_bridge };
+      if (incoming.valuation_bridge && typeof incoming.valuation_bridge === 'object') {
+        const vb = incoming.valuation_bridge;
+        out.valuation_bridge = {
+          ...out.valuation_bridge,
+          sp500_fwd_pe: safeNum(vb.sp500_fwd_pe, out.valuation_bridge.sp500_fwd_pe),
+          sp500_ey: safeNum(vb.sp500_ey, out.valuation_bridge.sp500_ey),
+          us10y: safeNum(vb.us10y, out.valuation_bridge.us10y),
+          equity_yield_gap: safeNum(vb.equity_yield_gap, out.valuation_bridge.equity_yield_gap),
+          real_rate_10y: safeNum(vb.real_rate_10y, out.valuation_bridge.real_rate_10y),
+          hy_oas: safeNum(vb.hy_oas, out.valuation_bridge.hy_oas)
+        };
       }
       return out;
     }
@@ -928,29 +988,52 @@
       const def = createDefaultState();
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) { appState = def; return; }
-        const parsed = JSON.parse(raw);
-        appState = {
-          activeTab: parsed.activeTab || 'regime',
-          emaLockedToPython: Boolean(parsed.emaLockedToPython),
-          mapOpts: { ...def.mapOpts, ...(parsed.mapOpts || {}) },
-          quantFilter: { ...def.quantFilter, ...(parsed.quantFilter || {}) },
-          checklistCat: parsed.checklistCat || 'all',
-          data: mergeMacroData(DEFAULT_MACRO_DATA, parsed.data),
-          thesis: { ...def.thesis, ...(parsed.thesis || {}) },
-          rules: Array.isArray(parsed.rules) ? parsed.rules : def.rules,
-          decisionLog: Array.isArray(parsed.decisionLog) ? parsed.decisionLog : def.decisionLog,
-          checklist: { ...def.checklist, ...(parsed.checklist || {}) }
-        };
-      } catch (_) {
-        appState = def;
-      }
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          appState = {
+            activeTab: ['regime', 'thesis', 'quant', 'checklist'].includes(parsed.activeTab) ? parsed.activeTab : 'regime',
+            emaLockedToPython: Boolean(parsed.emaLockedToPython),
+            mapOpts: { ...def.mapOpts, ...(parsed.mapOpts || {}) },
+            quantFilter: { ...def.quantFilter, ...(parsed.quantFilter || {}) },
+            checklistCat: parsed.checklistCat || 'all',
+            data: mergeMacroData(DEFAULT_MACRO_DATA, parsed.data),
+            thesis: { ...def.thesis, ...(parsed.thesis || {}) },
+            rules: Array.isArray(parsed.rules) ? parsed.rules : def.rules,
+            decisionLog: Array.isArray(parsed.decisionLog) ? parsed.decisionLog : def.decisionLog,
+            checklist: { ...def.checklist, ...(parsed.checklist || {}) }
+          };
+          return;
+        }
+        // Seamless one-time migration of user notes/rules from V3.1 without stale V3.1 numeric cache
+        const legacyRaw = localStorage.getItem(LEGACY_STORAGE_KEY);
+        if (legacyRaw) {
+          const leg = JSON.parse(legacyRaw);
+          appState = {
+            ...def,
+            thesis: { ...def.thesis, ...(leg.thesis || {}) },
+            rules: Array.isArray(leg.rules) ? leg.rules : def.rules,
+            decisionLog: Array.isArray(leg.decisionLog) ? leg.decisionLog : def.decisionLog,
+            checklist: { ...def.checklist, ...(leg.checklist || {}) }
+          };
+          saveAppState();
+          return;
+        }
+      } catch (_) {}
+      appState = def;
     }
 
     function saveAppState() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
       } catch (_) {}
+    }
+
+    function resetLocalCache() {
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+        localStorage.removeItem(LEGACY_STORAGE_KEY);
+      } catch (_) {}
+      location.reload();
     }
 
     // =========================================================================
@@ -976,25 +1059,23 @@
         liquidity: { sumW: 0, sumScore: 0, raw: 0, contribs: [] }
       };
 
-      // Pass 1: Compute weighted individual scores (skips monitor-only indicators like Gold)
       const tempItems = [];
       Object.entries(inds).forEach(([key, ind]) => {
         const ax = axes[ind.axis];
         if (!ax || !ind.weight) return;
         const [s1, s3] = getRocScales(key, ind.unit);
-        const r1 = clamp((Number(ind.roc_1m) || 0) / s1, -1.5, 1.5) / 1.5;
-        const r3 = clamp((Number(ind.roc_3m) || 0) / s3, -1.5, 1.5) / 1.5;
+        const r1 = clamp(safeNum(ind.roc_1m) / s1, -1.5, 1.5) / 1.5;
+        const r3 = clamp(safeNum(ind.roc_3m) / s3, -1.5, 1.5) / 1.5;
         const rocNorm = 0.45 * r1 + 0.55 * r3;
-        const zNorm = clamp((Number(ind.z_score) || 0) / 2.2, -1, 1);
+        const zNorm = clamp(safeNum(ind.z_score) / 2.2, -1, 1);
         const indScore = (0.60 * rocNorm + 0.40 * zNorm) * (ind.direction || 1) * 100;
-        const effW = (Number(ind.weight) || 1) * (TIER_MULTIPLIER[ind.tier] || 0.65);
+        const effW = safeNum(ind.weight, 1) * (TIER_MULTIPLIER[ind.tier] || 0.65);
 
         ax.sumW += effW;
         ax.sumScore += indScore * effW;
         tempItems.push({ key, name: ind.name, axis: ind.axis, indScore, effW });
       });
 
-      // Pass 2: Finalize raw scores & attribution contributions
       ['growth', 'inflation', 'liquidity'].forEach(axName => {
         const ax = axes[axName];
         ax.raw = ax.sumW > 0 ? +(clamp(ax.sumScore / ax.sumW)).toFixed(1) : 0;
@@ -1005,8 +1086,6 @@
         ax.contribs.push({ key: it.key, name: it.name, points: pts });
       });
 
-      // Preserve true 20D EMA & trajectory from Python when untouched;
-      // Only approximate/recompute EMA when user edits values, syncs live, or simulates a preset
       const reg = appState.data.regime;
       const traj = reg.trajectory;
       let gEma, iEma, lEma;
@@ -1015,16 +1094,16 @@
         gEma = +(clamp(reg.scores.growth_ema20)).toFixed(1);
         iEma = +(clamp(reg.scores.inflation_ema20)).toFixed(1);
         lEma = +(clamp(reg.scores.liquidity_ema20)).toFixed(1);
-        reg.scores.growth_raw = reg.scores.growth_raw != null ? +(clamp(reg.scores.growth_raw)).toFixed(1) : axes.growth.raw;
-        reg.scores.inflation_raw = reg.scores.inflation_raw != null ? +(clamp(reg.scores.inflation_raw)).toFixed(1) : axes.inflation.raw;
-        reg.scores.liquidity_raw = reg.scores.liquidity_raw != null ? +(clamp(reg.scores.liquidity_raw)).toFixed(1) : axes.liquidity.raw;
+        reg.scores.growth_raw = +(clamp(safeNum(reg.scores.growth_raw, axes.growth.raw))).toFixed(1);
+        reg.scores.inflation_raw = +(clamp(safeNum(reg.scores.inflation_raw, axes.inflation.raw))).toFixed(1);
+        reg.scores.liquidity_raw = +(clamp(safeNum(reg.scores.liquidity_raw, axes.liquidity.raw))).toFixed(1);
       } else {
         const prev1W = (Array.isArray(traj) && traj.length >= 2) ? traj[traj.length - 2] : null;
-        const blendEma = (raw, prevVal) => prevVal != null ? +(clamp(0.70 * raw + 0.30 * prevVal)).toFixed(1) : raw;
+        const blendEma = (raw, prevVal) => prevVal != null ? +(clamp(0.70 * raw + 0.30 * safeNum(prevVal))).toFixed(1) : raw;
 
-        gEma = blendEma(axes.growth.raw, prev1W?.growth);
-        iEma = blendEma(axes.inflation.raw, prev1W?.inflation);
-        lEma = blendEma(axes.liquidity.raw, prev1W?.liquidity);
+        gEma = blendEma(axes.growth.raw, prev1W ? prev1W.growth : null);
+        iEma = blendEma(axes.inflation.raw, prev1W ? prev1W.inflation : null);
+        lEma = blendEma(axes.liquidity.raw, prev1W ? prev1W.liquidity : null);
 
         reg.scores = {
           growth_raw: axes.growth.raw,
@@ -1035,7 +1114,6 @@
           liquidity_ema20: lEma
         };
 
-        // Update final trajectory point (Now) only in simulated/manual mode
         if (Array.isArray(traj) && traj.length > 0) {
           const last = traj[traj.length - 1];
           last.growth = gEma;
@@ -1044,7 +1122,6 @@
         }
       }
 
-      // Classify 2x2 Regime
       let code = 'REFLATION';
       if (gEma >= 0 && iEma < 0) code = 'GOLDILOCKS';
       else if (gEma >= 0 && iEma >= 0) code = 'REFLATION';
@@ -1056,27 +1133,34 @@
       reg.is_transitional = Math.abs(gEma) < 15 && Math.abs(iEma) < 15;
       reg.confidence_pct = Math.min(98, Math.max(15, Math.round((Math.hypot(gEma, iEma) / 75) * 100)));
 
-      // Tail-Risk Alerts
+      // Tail-Risk Alerts (fully sanitized)
       const alerts = [];
-      if (inds.us10y.value >= 4.75) alerts.push(`US 10Y สูง (${inds.us10y.value.toFixed(2)}%) กดดัน Valuation`);
-      if (inds.usdjpy.value >= 158) alerts.push(`USD/JPY แตะ ${inds.usdjpy.value.toFixed(1)} เสี่ยงแทรกแซง / Carry Unwind`);
-      if (inds.vix.value >= 25) alerts.push(`VIX พุ่งสูง (${inds.vix.value.toFixed(1)}) ความผันผวนตลาดหุ้นสูง`);
-      if (inds.hy_oas.value >= 4.50) alerts.push(`HY Credit Spread กว้าง (${inds.hy_oas.value.toFixed(2)}%) เตือน Credit Stress`);
-      if (inds.sofr_iorb.value >= 10) alerts.push(`SOFR-IORB สูง (${inds.sofr_iorb.value.toFixed(1)} bps) เตือน Repo Funding Stress`);
-      if (inds.nfci.value > 0.25) alerts.push(`Chicago Fed NFCI ตึงตัว (${inds.nfci.value.toFixed(2)})`);
-      const corr60 = appState.data.cross_asset.spy_tlt_corr60.value;
+      const us10yV = safeNum(inds.us10y.value);
+      const usdjpyV = safeNum(inds.usdjpy.value);
+      const vixV = safeNum(inds.vix.value);
+      const hyV = safeNum(inds.hy_oas.value);
+      const sofrV = safeNum(inds.sofr_iorb.value);
+      const nfciV = safeNum(inds.nfci.value);
+      const corr60 = safeNum(appState.data.cross_asset.spy_tlt_corr60.value);
+
+      if (us10yV >= 4.75) alerts.push(`US 10Y สูง (${us10yV.toFixed(2)}%) กดดัน Valuation`);
+      if (usdjpyV >= 158) alerts.push(`USD/JPY แตะ ${usdjpyV.toFixed(1)} เสี่ยงแทรกแซง / Carry Unwind`);
+      if (vixV >= 25) alerts.push(`VIX พุ่งสูง (${vixV.toFixed(1)}) ความผันผวนตลาดหุ้นสูง`);
+      if (hyV >= 4.50) alerts.push(`HY Credit Spread กว้าง (${hyV.toFixed(2)}%) เตือน Credit Stress`);
+      if (sofrV >= 10) alerts.push(`SOFR-IORB สูง (${sofrV.toFixed(1)} bps) เตือน Repo Funding Stress`);
+      if (nfciV > 0.25) alerts.push(`Chicago Fed NFCI ตึงตัว (${nfciV.toFixed(2)})`);
       if (corr60 >= 0.30) alerts.push(`SPY-TLT 60D Corr +${corr60.toFixed(2)} (บอนด์ Hedge หุ้นได้ลดลง)`);
       reg.tail_risk_alerts = alerts;
 
       // Valuation Bridge Sync
       const vb = appState.data.valuation_bridge;
-      const pe = Math.max(1, Number(vb.sp500_fwd_pe) || 22.5);
+      const pe = Math.max(1, safeNum(vb.sp500_fwd_pe, 22.5));
       vb.sp500_fwd_pe = pe;
       vb.sp500_ey = +(100 / pe).toFixed(2);
-      vb.us10y = inds.us10y.value;
+      vb.us10y = us10yV;
       vb.equity_yield_gap = +(vb.sp500_ey - vb.us10y).toFixed(2);
-      vb.real_rate_10y = inds.real10y.value;
-      vb.hy_oas = inds.hy_oas.value;
+      vb.real_rate_10y = safeNum(inds.real10y.value);
+      vb.hy_oas = hyV;
 
       latestAxesAttr = axes;
       return axes;
@@ -1092,7 +1176,7 @@
         let currentVal = null;
         if (r.metric === 'equity_yield_gap') {
           label = 'Equity Yield Gap (E/P - 10Y)';
-          currentVal = vb.equity_yield_gap;
+          currentVal = safeNum(vb.equity_yield_gap, null);
         } else if (inds[r.metric]) {
           label = inds[r.metric].name;
           currentVal = Number(inds[r.metric][r.field]);
@@ -1100,7 +1184,7 @@
           label = ca[r.metric].name;
           currentVal = Number(ca[r.metric][r.field]);
         }
-        if (currentVal !== null && isNaN(currentVal)) currentVal = null;
+        if (currentVal !== null && !Number.isFinite(currentVal)) currentVal = null;
 
         let breached = false;
         if (currentVal !== null) {
@@ -1165,7 +1249,6 @@
       const def = REGIME_CATALOG[reg.code] || REGIME_CATALOG.REFLATION;
       const sc = reg.scores;
 
-      // Hero Box (preserve xl:col-span-5 grid layout on fullscreen/wide screens)
       document.getElementById('heroRegimeBox').className = `xl:col-span-5 rounded-2xl p-4 border transition-all flex flex-col justify-center min-w-0 ${def.boxCls}`;
       document.getElementById('heroEmoji').textContent = def.emoji;
       document.getElementById('heroRegimeTitle').textContent = def.name.toUpperCase();
@@ -1173,25 +1256,25 @@
       document.getElementById('heroConfidence').textContent = `Confidence: ${reg.confidence_pct}%`;
       document.getElementById('heroTransitionalPill').classList.toggle('hidden', !reg.is_transitional);
 
-      // Gauges
       const setGauge = (emaId, rawId, emaPtr, rawPtr, emaV, rawV, isInf = false) => {
-        const fmt = v => `${v >= 0 ? '+' : ''}${Number(v).toFixed(1)}`;
+        const eVal = safeNum(emaV);
+        const rVal = safeNum(rawV);
+        const fmt = v => `${v >= 0 ? '+' : ''}${v.toFixed(1)}`;
         const eEl = document.getElementById(emaId);
-        eEl.textContent = fmt(emaV);
+        eEl.textContent = fmt(eVal);
         if (isInf) {
-          eEl.className = `text-sm font-bold ${emaV > 15 ? 'text-rose-400' : emaV < -15 ? 'text-sky-400' : 'text-amber-300'}`;
+          eEl.className = `text-sm font-bold ${eVal > 15 ? 'text-rose-400' : eVal < -15 ? 'text-sky-400' : 'text-amber-300'}`;
         } else {
-          eEl.className = `text-sm font-bold ${emaV > 10 ? 'text-emerald-400' : emaV < -10 ? 'text-rose-400' : 'text-amber-300'}`;
+          eEl.className = `text-sm font-bold ${eVal > 10 ? 'text-emerald-400' : eVal < -10 ? 'text-rose-400' : 'text-amber-300'}`;
         }
-        document.getElementById(rawId).textContent = `Raw: ${fmt(rawV)}`;
-        document.getElementById(emaPtr).style.left = `${((clamp(emaV) + 100) / 200) * 100}%`;
-        document.getElementById(rawPtr).style.left = `${((clamp(rawV) + 100) / 200) * 100}%`;
+        document.getElementById(rawId).textContent = `Raw: ${fmt(rVal)}`;
+        document.getElementById(emaPtr).style.left = `${((clamp(eVal) + 100) / 200) * 100}%`;
+        document.getElementById(rawPtr).style.left = `${((clamp(rVal) + 100) / 200) * 100}%`;
       };
       setGauge('gEmaVal', 'gRawVal', 'gEmaPtr', 'gRawPtr', sc.growth_ema20, sc.growth_raw, false);
       setGauge('iEmaVal', 'iRawVal', 'iEmaPtr', 'iRawPtr', sc.inflation_ema20, sc.inflation_raw, true);
       setGauge('lEmaVal', 'lRawVal', 'lEmaPtr', 'lRawPtr', sc.liquidity_ema20, sc.liquidity_raw, false);
 
-      // Tail-Risk Alerts
       const trEl = document.getElementById('tailRiskList');
       if (reg.tail_risk_alerts.length === 0) {
         trEl.innerHTML = `<span class="inline-flex items-center gap-1.5 text-[11px] px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-300 border border-emerald-500/25">✅ ไม่พบสัญญาณเตือน Tail-Risk รุนแรง</span>`;
@@ -1201,7 +1284,6 @@
         ).join('');
       }
 
-      // 4-Asset Playbook
       document.getElementById('playbookGrid').innerHTML = def.playbook.map(p => `
         <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-2.5 space-y-1">
           <div class="flex items-center justify-between gap-2">
@@ -1212,13 +1294,8 @@
         </div>
       `).join('');
 
-      // 2x2 Trajectory Vector SVG
       renderTrajectorySvg(reg.trajectory, def.hex, def.name);
-
-      // Cross-Asset Panel
       renderCrossAssetPanel(reg.code);
-
-      // Funding Stress & Valuation Bridge
       renderFundingAndValuation();
     }
 
@@ -1238,7 +1315,6 @@
     }
 
     function buildTrajectorySvgMarkup(traj, activeHex, isModal = false) {
-      // Plot bounds inside 880x560 viewBox: X in [90, 790] (center 440, half 350), Y in [55, 495] (center 275, half 220)
       const cx = 440, cy = 275, halfW = 350, halfH = 220;
       const mapX = g => cx + (clamp(g) / 100) * halfW;
       const mapY = i => cy - (clamp(i) / 100) * halfH;
@@ -1246,7 +1322,7 @@
       const opts = appState.mapOpts;
       const sc = appState.data.regime.scores;
 
-      const pts = traj.map(p => ({ ...p, x: mapX(p.growth), y: mapY(p.inflation) }));
+      const pts = traj.map(p => ({ ...p, growth: safeNum(p.growth), inflation: safeNum(p.inflation), liquidity: safeNum(p.liquidity), x: mapX(p.growth), y: mapY(p.inflation) }));
       const last = pts[pts.length - 1];
 
       let html = `
@@ -1304,28 +1380,23 @@
         <text x="854" y="275" text-anchor="middle" fill="#cbd5e1" font-size="12" font-weight="700" font-family="JetBrains Mono, monospace" transform="rotate(90 854 275)">GROWTH EXPANSION (+)</text>
 
         <!-- Quadrant Titles & Descriptions -->
-        <!-- Top-Left: Stagflation -->
         <text x="108" y="84" fill="#fda4af" font-size="16" font-weight="700" font-family="JetBrains Mono, monospace">STAGFLATION</text>
         <text x="108" y="102" fill="#cbd5e1" font-size="12">โตชะลอ + เงินเฟ้อค้างสูง</text>
         ${opts.showAssets ? `<rect x="108" y="110" width="166" height="22" rx="6" fill="#f43f5e" fill-opacity="0.18" stroke="#f43f5e" stroke-opacity="0.4" /><text x="116" y="125" fill="#fecdd3" font-size="11" font-weight="600">เด่น: Gold, Cash / T-Bills</text>` : ''}
 
-        <!-- Top-Right: Reflation -->
         <text x="772" y="84" text-anchor="end" fill="#fcd34d" font-size="16" font-weight="700" font-family="JetBrains Mono, monospace">REFLATION / TIGHTENING</text>
         <text x="772" y="102" text-anchor="end" fill="#cbd5e1" font-size="12">โตดี + เงินเฟ้อ/Yield สูง</text>
         ${opts.showAssets ? `<rect x="598" y="110" width="174" height="22" rx="6" fill="#f59e0b" fill-opacity="0.18" stroke="#f59e0b" stroke-opacity="0.4" /><text x="764" y="125" text-anchor="end" fill="#fde68a" font-size="11" font-weight="600">เด่น: Value, Energy, USD</text>` : ''}
 
-        <!-- Bottom-Left: Deflation -->
         <text x="108" y="454" fill="#7dd3fc" font-size="16" font-weight="700" font-family="JetBrains Mono, monospace">DEFLATION / RISK-OFF</text>
         <text x="108" y="472" fill="#cbd5e1" font-size="12">ถดถอย + เงินเฟ้อลง</text>
         ${opts.showAssets ? `<rect x="108" y="418" width="206" height="22" rx="6" fill="#38bdf8" fill-opacity="0.18" stroke="#38bdf8" stroke-opacity="0.4" /><text x="116" y="433" fill="#bae6fd" font-size="11" font-weight="600">เด่น: Long Bonds, Gold, JPY/USD</text>` : ''}
 
-        <!-- Bottom-Right: Goldilocks -->
         <text x="772" y="454" text-anchor="end" fill="#6ee7b7" font-size="16" font-weight="700" font-family="JetBrains Mono, monospace">GOLDILOCKS</text>
         <text x="772" y="472" text-anchor="end" fill="#cbd5e1" font-size="12">โตดี + เงินเฟ้อลง</text>
         ${opts.showAssets ? `<rect x="582" y="418" width="190" height="22" rx="6" fill="#10b981" fill-opacity="0.18" stroke="#10b981" stroke-opacity="0.4" /><text x="764" y="433" text-anchor="end" fill="#a7f3d0" font-size="11" font-weight="600">เด่น: Tech / Growth, Crypto</text>` : ''}
       `;
 
-      // Trajectory Segments
       for (let i = 0; i < pts.length - 1; i++) {
         const a = pts[i], b = pts[i + 1];
         const isFinal = i === pts.length - 2;
@@ -1336,19 +1407,17 @@
         html += `<line x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}" stroke="${stroke}" stroke-width="${sw}" stroke-opacity="${isFinal ? 0.95 : 0.7}" ${dash} marker-end="${marker}" />`;
       }
 
-      // Raw Today vs 20D EMA comparison marker
       if (opts.showRaw) {
         const rx = mapX(sc.growth_raw), ry = mapY(sc.inflation_raw);
         html += `
           <line x1="${last.x.toFixed(1)}" y1="${last.y.toFixed(1)}" x2="${rx.toFixed(1)}" y2="${ry.toFixed(1)}" stroke="#fbbf24" stroke-width="1.6" stroke-dasharray="3 3" />
           <polygon points="${rx.toFixed(1)},${(ry - 7).toFixed(1)} ${(rx + 7).toFixed(1)},${ry.toFixed(1)} ${rx.toFixed(1)},${(ry + 7).toFixed(1)} ${(rx - 7).toFixed(1)},${ry.toFixed(1)}"
             fill="#0f172a" stroke="#fbbf24" stroke-width="2.2" class="cursor-pointer"
-            onmouseenter="showSvgTooltip(event, 'Raw Today', 'Unfiltered Spot', ${sc.growth_raw}, ${sc.inflation_raw}, ${sc.liquidity_raw}, ${isModal})"
+            onmouseenter="showSvgTooltip(event, 'Raw Today', 'Unfiltered Spot', ${safeNum(sc.growth_raw)}, ${safeNum(sc.inflation_raw)}, ${safeNum(sc.liquidity_raw)}, ${isModal})"
             onmouseleave="hideSvgTooltip(${isModal})" />
         `;
       }
 
-      // Trajectory Nodes + Smart Non-Overlapping Label Badges
       const placedBoxes = [];
       pts.forEach((p, idx) => {
         const isNow = idx === pts.length - 1;
@@ -1366,7 +1435,7 @@
         `;
 
         if (opts.showLabels) {
-          const shortLbl = isNow ? 'NOW' : p.label.replace(' Ago', '');
+          const shortLbl = isNow ? 'NOW' : String(p.label).replace(' Ago', '');
           const coordLbl = `${shortLbl} (G:${p.growth >= 0 ? '+' : ''}${p.growth.toFixed(0)}, I:${p.inflation >= 0 ? '+' : ''}${p.inflation.toFixed(0)})`;
           const boxW = coordLbl.length * 6.8 + 14;
           const boxH = 22;
@@ -1409,7 +1478,8 @@
     function renderTrajectorySvg(traj, activeHex, regimeName) {
       updateMapToggleButtons();
       const last = traj[traj.length - 1];
-      const coordText = `NOW (X: ${last.growth >= 0 ? '+' : ''}${last.growth.toFixed(1)}, Y: ${last.inflation >= 0 ? '+' : ''}${last.inflation.toFixed(1)})`;
+      const lg = safeNum(last.growth), li = safeNum(last.inflation);
+      const coordText = `NOW (X: ${lg >= 0 ? '+' : ''}${lg.toFixed(1)}, Y: ${li >= 0 ? '+' : ''}${li.toFixed(1)})`;
       document.getElementById('svgCoordText').textContent = coordText;
       document.getElementById('modalCoordBadge').textContent = `${regimeName.toUpperCase()} • ${coordText}`;
 
@@ -1418,12 +1488,12 @@
         document.getElementById('trajectorySvgModal').innerHTML = buildTrajectorySvgMarkup(traj, activeHex, true);
       }
 
-      // Build Trajectory Timeline Strip (4 Points)
       const stripHtml = traj.map((p, idx) => {
         const isNow = idx === traj.length - 1;
         const prev = idx > 0 ? traj[idx - 1] : null;
-        const dG = prev ? +(p.growth - prev.growth).toFixed(1) : null;
-        const dI = prev ? +(p.inflation - prev.inflation).toFixed(1) : null;
+        const pg = safeNum(p.growth), pi = safeNum(p.inflation), pl = safeNum(p.liquidity);
+        const dG = prev ? +(pg - safeNum(prev.growth)).toFixed(1) : null;
+        const dI = prev ? +(pi - safeNum(prev.inflation)).toFixed(1) : null;
         return `
           <div class="rounded-xl p-3 border ${isNow ? 'bg-slate-800/70 border-emerald-500/45' : 'bg-slate-950/70 border-slate-800'} space-y-1.5">
             <div class="flex items-center justify-between">
@@ -1431,9 +1501,9 @@
               <span class="font-mono text-[10px] text-slate-500">${esc(p.date)}</span>
             </div>
             <div class="grid grid-cols-3 gap-1.5 font-mono text-[11px]">
-              <div><div class="text-[9px] text-slate-500">Growth</div><div class="font-bold ${p.growth >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${p.growth >= 0 ? '+' : ''}${p.growth.toFixed(1)}</div></div>
-              <div><div class="text-[9px] text-slate-500">Inflation</div><div class="font-bold ${p.inflation >= 0 ? 'text-amber-300' : 'text-sky-400'}">${p.inflation >= 0 ? '+' : ''}${p.inflation.toFixed(1)}</div></div>
-              <div><div class="text-[9px] text-slate-500">Liquidity</div><div class="font-bold ${p.liquidity >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${p.liquidity >= 0 ? '+' : ''}${p.liquidity.toFixed(1)}</div></div>
+              <div><div class="text-[9px] text-slate-500">Growth</div><div class="font-bold ${pg >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${pg >= 0 ? '+' : ''}${pg.toFixed(1)}</div></div>
+              <div><div class="text-[9px] text-slate-500">Inflation</div><div class="font-bold ${pi >= 0 ? 'text-amber-300' : 'text-sky-400'}">${pi >= 0 ? '+' : ''}${pi.toFixed(1)}</div></div>
+              <div><div class="text-[9px] text-slate-500">Liquidity</div><div class="font-bold ${pl >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${pl >= 0 ? '+' : ''}${pl.toFixed(1)}</div></div>
             </div>
             ${prev ? `<div class="text-[10px] font-mono text-slate-400 pt-1 border-t border-slate-800/80">ΔG: ${dG >= 0 ? '+' : ''}${dG} | ΔI: ${dI >= 0 ? '+' : ''}${dI}</div>` : `<div class="text-[10px] font-mono text-slate-500 pt-1 border-t border-slate-800/80">Baseline (3M Ago)</div>`}
           </div>`;
@@ -1442,10 +1512,9 @@
       document.getElementById('trajectoryTimelineStrip').innerHTML = stripHtml;
       document.getElementById('modalTimelineStrip').innerHTML = stripHtml;
 
-      // Trajectory Delta Readout
       const first = traj[0];
-      const dG = +(last.growth - first.growth).toFixed(1);
-      const dI = +(last.inflation - first.inflation).toFixed(1);
+      const dG = +(lg - safeNum(first.growth)).toFixed(1);
+      const dI = +(li - safeNum(first.inflation)).toFixed(1);
       const dirText = (dG >= 0 ? 'Growth เร่งตัวขึ้น' : 'Growth ชะลอตัวลง') + ' และ ' + (dI >= 0 ? 'แรงกดดันเงินเฟ้อ/ดอกเบี้ยเพิ่มขึ้น' : 'แรงกดดันเงินเฟ้อ/ดอกเบี้ยผ่อนคลายลง');
       document.getElementById('trajectoryReadout').innerHTML = `
         <span class="font-mono font-bold text-white">Δ3M Trajectory Vector:</span>
@@ -1491,9 +1560,12 @@
       const grid = document.getElementById('crossAssetGrid');
 
       grid.innerHTML = Object.entries(ca).map(([k, item]) => {
-        const z = Number(item.z_score) || 0;
+        const val = safeNum(item.value);
+        const r1 = safeNum(item.roc_1m);
+        const r3 = safeNum(item.roc_3m);
+        const z = safeNum(item.z_score);
         const zPct = ((clamp(z, -3, 3) + 3) / 6) * 100;
-        const isCorrWarn = k === 'spy_tlt_corr60' && item.value >= 0.30;
+        const isCorrWarn = k === 'spy_tlt_corr60' && val >= 0.30;
         const sigCls = isCorrWarn
           ? 'bg-rose-500/20 text-rose-300 border-rose-500/40'
           : (z >= 0.3 ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
@@ -1508,16 +1580,15 @@
                 <span class="font-mono text-[10px] text-slate-500">${esc(item.pair)}</span>
               </div>
               <div class="mt-1 flex items-baseline justify-between">
-                <span class="font-mono text-base font-bold text-slate-100">${item.value < 0.05 && item.value > -0.05 && k === 'copper_gold' ? item.value.toFixed(5) : item.value.toFixed(2)}</span>
+                <span class="font-mono text-base font-bold text-slate-100">${val < 0.05 && val > -0.05 && k === 'copper_gold' ? val.toFixed(5) : val.toFixed(2)}</span>
                 <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded border ${sigCls}">${esc(item.signal)}</span>
               </div>
             </div>
             <div class="space-y-1.5">
               <div class="flex justify-between font-mono text-[10px]">
-                <span class="${item.roc_1m >= 0 ? 'text-emerald-400' : 'text-rose-400'}">1M: ${item.roc_1m >= 0 ? '+' : ''}${item.roc_1m.toFixed(2)}%</span>
-                <span class="${item.roc_3m >= 0 ? 'text-emerald-400' : 'text-rose-400'}">3M: ${item.roc_3m >= 0 ? '+' : ''}${item.roc_3m.toFixed(2)}%</span>
+                <span class="${r1 >= 0 ? 'text-emerald-400' : 'text-rose-400'}">1M: ${r1 >= 0 ? '+' : ''}${r1.toFixed(2)}%</span>
+                <span class="${r3 >= 0 ? 'text-emerald-400' : 'text-rose-400'}">3M: ${r3 >= 0 ? '+' : ''}${r3.toFixed(2)}%</span>
               </div>
-              <!-- Z-Score Mini-bar -->
               <div class="space-y-0.5">
                 <div class="flex justify-between font-mono text-[10px] text-slate-400"><span>Z-Score</span><span>${z >= 0 ? '+' : ''}${z.toFixed(2)}σ</span></div>
                 <div class="relative h-1.5 rounded-full bg-slate-800">
@@ -1529,11 +1600,10 @@
           </div>`;
       }).join('');
 
-      // Confirmation Meter Logic
       let riskOnSignals = 0;
-      if (ca.copper_gold.roc_1m > 0) riskOnSignals++;
-      if (ca.xly_xlp.roc_1m > 0) riskOnSignals++;
-      if (ca.hyg_ief.roc_1m > 0) riskOnSignals++;
+      if (safeNum(ca.copper_gold.roc_1m) > 0) riskOnSignals++;
+      if (safeNum(ca.xly_xlp.roc_1m) > 0) riskOnSignals++;
+      if (safeNum(ca.hyg_ief.roc_1m) > 0) riskOnSignals++;
       const macroIsGrowthPos = (regimeCode === 'GOLDILOCKS' || regimeCode === 'REFLATION');
       const confirmed = (macroIsGrowthPos && riskOnSignals >= 2) || (!macroIsGrowthPos && riskOnSignals <= 1);
 
@@ -1545,24 +1615,31 @@
         ? `✅ CONFIRMED (${riskOnSignals}/3 Risk-On Ratios สอดคล้องกับ Macro)`
         : `⚠️ DIVERGENCE (${riskOnSignals}/3 Risk-On Ratios ขัดแย้งกับ Macro)`;
 
-      const corrNote = ca.spy_tlt_corr60.value >= 0.30
-        ? `<span class="text-rose-300 font-semibold">⚠️ Impaired Bond Hedge:</span> 60D SPY-TLT Correlation อยู่ที่ <span class="font-mono">+${ca.spy_tlt_corr60.value.toFixed(2)}</span> (หุ้นและพันธบัตรเคลื่อนไหวไปทางเดียวกัน) ทำให้พันธบัตรระยะยาวลดประสิทธิภาพในการป้องกันความเสี่ยงให้พอร์ตหุ้น`
-        : `<span class="text-emerald-300 font-semibold">✅ Bond Hedge Functional:</span> 60D SPY-TLT Correlation อยู่ที่ <span class="font-mono">${ca.spy_tlt_corr60.value.toFixed(2)}</span> พันธบัตรยังสามารถช่วยกระจายความเสี่ยงได้`;
+      const corrVal = safeNum(ca.spy_tlt_corr60.value);
+      const rsp1m = safeNum(ca.rsp_spy.roc_1m);
+      const corrNote = corrVal >= 0.30
+        ? `<span class="text-rose-300 font-semibold">⚠️ Impaired Bond Hedge:</span> 60D SPY-TLT Correlation อยู่ที่ <span class="font-mono">+${corrVal.toFixed(2)}</span> (หุ้นและพันธบัตรเคลื่อนไหวไปทางเดียวกัน) ทำให้พันธบัตรระยะยาวลดประสิทธิภาพในการป้องกันความเสี่ยงให้พอร์ตหุ้น`
+        : `<span class="text-emerald-300 font-semibold">✅ Bond Hedge Functional:</span> 60D SPY-TLT Correlation อยู่ที่ <span class="font-mono">${corrVal.toFixed(2)}</span> พันธบัตรยังสามารถช่วยกระจายความเสี่ยงได้`;
 
-      const breadthNote = ca.rsp_spy.roc_1m < 0
-        ? `ขณะที่ <span class="font-mono text-amber-300">RSP/SPY (${ca.rsp_spy.roc_1m.toFixed(2)}% 1M)</span> สะท้อน Market Breadth แคบ (หุ้นขนาดใหญ่แบกตลาด)`
-        : `และ <span class="font-mono text-emerald-300">RSP/SPY (+${ca.rsp_spy.roc_1m.toFixed(2)}% 1M)</span> สะท้อนการปรับขึ้นกระจายตัวดี`;
+      const breadthNote = rsp1m < 0
+        ? `ขณะที่ <span class="font-mono text-amber-300">RSP/SPY (${rsp1m.toFixed(2)}% 1M)</span> สะท้อน Market Breadth แคบ (หุ้นขนาดใหญ่แบกตลาด)`
+        : `และ <span class="font-mono text-emerald-300">RSP/SPY (+${rsp1m.toFixed(2)}% 1M)</span> สะท้อนการปรับขึ้นกระจายตัวดี`;
 
       document.getElementById('crossAssetExplanation').innerHTML = `${corrNote} • ${breadthNote}`;
     }
 
     function renderFundingAndValuation() {
       const inds = appState.data.indicators;
+      const fnlV = safeNum(inds.fed_net_liq.value), fnl1m = safeNum(inds.fed_net_liq.roc_1m);
+      const nfciV = safeNum(inds.nfci.value);
+      const wresV = safeNum(inds.wresbal.value), wres3m = safeNum(inds.wresbal.roc_3m);
+      const sofrV = safeNum(inds.sofr_iorb.value);
+
       const fundingItems = [
-        { k: 'fed_net_liq', label: 'Fed Net Liquidity', val: `$${inds.fed_net_liq.value.toFixed(2)}T`, sub: `1M: ${inds.fed_net_liq.roc_1m >= 0 ? '+' : ''}${inds.fed_net_liq.roc_1m.toFixed(2)}%`, stress: inds.fed_net_liq.roc_1m < -1.5 },
-        { k: 'nfci', label: 'Chicago Fed NFCI', val: inds.nfci.value.toFixed(2), sub: inds.nfci.value <= 0 ? 'ผ่อนคลาย (< 0)' : 'ตึงตัว (> 0)', stress: inds.nfci.value > 0 },
-        { k: 'wresbal', label: 'Bank Reserves (WRESBAL)', val: `$${inds.wresbal.value.toFixed(2)}T`, sub: `3M: ${inds.wresbal.roc_3m >= 0 ? '+' : ''}${inds.wresbal.roc_3m.toFixed(2)}%`, stress: inds.wresbal.value < 3.0 },
-        { k: 'sofr_iorb', label: 'SOFR - IORB Spread', val: `${inds.sofr_iorb.value.toFixed(1)} bps`, sub: inds.sofr_iorb.value >= 10 ? 'Repo Stress!' : 'ปกติ (< 10 bps)', stress: inds.sofr_iorb.value >= 10 }
+        { k: 'fed_net_liq', label: 'Fed Net Liquidity', val: `$${fnlV.toFixed(2)}T`, sub: `1M: ${fnl1m >= 0 ? '+' : ''}${fnl1m.toFixed(2)}%`, stress: fnl1m < -1.5 },
+        { k: 'nfci', label: 'Chicago Fed NFCI', val: nfciV.toFixed(2), sub: nfciV <= 0 ? 'ผ่อนคลาย (< 0)' : 'ตึงตัว (> 0)', stress: nfciV > 0 },
+        { k: 'wresbal', label: 'Bank Reserves (WRESBAL)', val: `$${wresV.toFixed(2)}T`, sub: `3M: ${wres3m >= 0 ? '+' : ''}${wres3m.toFixed(2)}%`, stress: wresV < 3.0 },
+        { k: 'sofr_iorb', label: 'SOFR - IORB Spread', val: `${sofrV.toFixed(1)} bps`, sub: sofrV >= 10 ? 'Repo Stress!' : 'ปกติ (< 10 bps)', stress: sofrV >= 10 }
       ];
       const stressCount = fundingItems.filter(x => x.stress).length;
       const fBadge = document.getElementById('fundingOverallBadge');
@@ -1584,45 +1661,44 @@
         </div>
       `).join('');
 
-      // Valuation Bridge
       const vb = appState.data.valuation_bridge;
       const inpPe = document.getElementById('inpFwdPe');
       if (document.activeElement !== inpPe) inpPe.value = vb.sp500_fwd_pe;
 
-      const gapCls = vb.equity_yield_gap < 0 ? 'text-rose-400' : vb.equity_yield_gap < 1.0 ? 'text-amber-300' : 'text-emerald-400';
+      const ey = safeNum(vb.sp500_ey), gap = safeNum(vb.equity_yield_gap), rr = safeNum(vb.real_rate_10y), hy = safeNum(vb.hy_oas);
+      const gapCls = gap < 0 ? 'text-rose-400' : gap < 1.0 ? 'text-amber-300' : 'text-emerald-400';
       document.getElementById('valuationGrid').innerHTML = `
         <div class="bg-slate-950/75 border border-slate-800 rounded-xl p-2.5">
           <div class="text-[10px] text-slate-400">Fwd Earnings Yield</div>
-          <div class="font-mono text-base font-bold text-white mt-0.5">${vb.sp500_ey.toFixed(2)}%</div>
+          <div class="font-mono text-base font-bold text-white mt-0.5">${ey.toFixed(2)}%</div>
           <div class="text-[10px] font-mono text-slate-500">100 / P/E</div>
         </div>
         <div class="bg-slate-950/75 border border-slate-800 rounded-xl p-2.5">
           <div class="text-[10px] text-slate-400">Equity Yield Gap</div>
-          <div class="font-mono text-base font-bold ${gapCls} mt-0.5">${vb.equity_yield_gap >= 0 ? '+' : ''}${vb.equity_yield_gap.toFixed(2)}%</div>
+          <div class="font-mono text-base font-bold ${gapCls} mt-0.5">${gap >= 0 ? '+' : ''}${gap.toFixed(2)}%</div>
           <div class="text-[10px] font-mono text-slate-500">E/P - US 10Y</div>
         </div>
         <div class="bg-slate-950/75 border border-slate-800 rounded-xl p-2.5">
           <div class="text-[10px] text-slate-400">10Y Real Yield</div>
-          <div class="font-mono text-base font-bold ${vb.real_rate_10y >= 2.0 ? 'text-amber-300' : 'text-emerald-400'} mt-0.5">${vb.real_rate_10y.toFixed(2)}%</div>
+          <div class="font-mono text-base font-bold ${rr >= 2.0 ? 'text-amber-300' : 'text-emerald-400'} mt-0.5">${rr.toFixed(2)}%</div>
           <div class="text-[10px] font-mono text-slate-500">TIPS Discount</div>
         </div>
         <div class="bg-slate-950/75 border border-slate-800 rounded-xl p-2.5">
           <div class="text-[10px] text-slate-400">HY Credit OAS</div>
-          <div class="font-mono text-base font-bold ${vb.hy_oas >= 4.5 ? 'text-rose-400' : 'text-emerald-400'} mt-0.5">${vb.hy_oas.toFixed(2)}%</div>
+          <div class="font-mono text-base font-bold ${hy >= 4.5 ? 'text-rose-400' : 'text-emerald-400'} mt-0.5">${hy.toFixed(2)}%</div>
           <div class="text-[10px] font-mono text-slate-500">Cost of Debt</div>
         </div>`;
 
-      const valMsg = vb.equity_yield_gap < 0
-        ? `<span class="text-rose-300 font-semibold">แรงกดดัน Multiple สูง:</span> Equity Yield Gap ติดลบ (<span class="font-mono">${vb.equity_yield_gap.toFixed(2)}%</span>) หมายถึง Earnings Yield หุ้นต่ำกว่า US 10Y Risk-Free Rate ทำให้หุ้น Long-Duration Growth เปราะบางต่อการปรับฐานหากกำไรโตต่ำกว่าคาด`
-        : vb.equity_yield_gap < 1.0
-        ? `<span class="text-amber-300 font-semibold">ส่วนชดเชยความเสี่ยงแคบ:</span> Equity Yield Gap อยู่ที่ <span class="font-mono">+${vb.equity_yield_gap.toFixed(2)}%</span> ตลาดมี Margin of Safety ต่ำ ควรคัดเลือกหุ้นที่กำไรเติบโตจริง`
-        : `<span class="text-emerald-300 font-semibold">Valuation เอื้ออำนวย:</span> Equity Yield Gap อยู่ที่ <span class="font-mono">+${vb.equity_yield_gap.toFixed(2)}%</span> ให้ส่วนชดเชยความเสี่ยงเพียงพอเมื่อเทียบกับพันธบัตรรัฐบาล`;
+      const valMsg = gap < 0
+        ? `<span class="text-rose-300 font-semibold">แรงกดดัน Multiple สูง:</span> Equity Yield Gap ติดลบ (<span class="font-mono">${gap.toFixed(2)}%</span>) หมายถึง Earnings Yield หุ้นต่ำกว่า US 10Y Risk-Free Rate ทำให้หุ้น Long-Duration Growth เปราะบางต่อการปรับฐานหากกำไรโตต่ำกว่าคาด`
+        : gap < 1.0
+        ? `<span class="text-amber-300 font-semibold">ส่วนชดเชยความเสี่ยงแคบ:</span> Equity Yield Gap อยู่ที่ <span class="font-mono">+${gap.toFixed(2)}%</span> ตลาดมี Margin of Safety ต่ำ ควรคัดเลือกหุ้นที่กำไรเติบโตจริง`
+        : `<span class="text-emerald-300 font-semibold">Valuation เอื้ออำนวย:</span> Equity Yield Gap อยู่ที่ <span class="font-mono">+${gap.toFixed(2)}%</span> ให้ส่วนชดเชยความเสี่ยงเพียงพอเมื่อเทียบกับพันธบัตรรัฐบาล`;
       document.getElementById('valuationReadout').innerHTML = valMsg;
     }
 
     // --- TAB 2: THESIS & INVALIDATION ---
     function renderTab2(evaluatedRules, breachedCount) {
-      // Status Banner
       const banner = document.getElementById('thesisStatusBanner');
       if (breachedCount > 0) {
         banner.className = 'rounded-2xl p-4 border border-rose-500/60 bg-rose-500/15 flex flex-col sm:flex-row sm:items-center justify-between gap-3 blink-danger';
@@ -1646,14 +1722,12 @@
           </div>`;
       }
 
-      // Sync Thesis Inputs
       const syncVal = (id, v) => { const el = document.getElementById(id); if (el && document.activeElement !== el) el.value = v; };
       syncVal('thesisTitle', appState.thesis.title);
       syncVal('thesisHorizon', appState.thesis.horizon);
       syncVal('thesisBias', appState.thesis.bias);
       syncVal('thesisAssumptions', appState.thesis.assumptions);
 
-      // Populate Rule Metric Select (once)
       const sel = document.getElementById('ruleMetricSelect');
       if (sel.options.length === 0) {
         let opts = `<optgroup label="Valuation Bridge"><option value="equity_yield_gap">Equity Yield Gap (E/P - 10Y)</option></optgroup>`;
@@ -1662,7 +1736,6 @@
         sel.innerHTML = opts;
       }
 
-      // Render Rules List
       const container = document.getElementById('rulesListContainer');
       if (evaluatedRules.length === 0) {
         container.innerHTML = `<div class="text-xs text-slate-500 py-4 text-center">ยังไม่มีกฎ Invalidation — เพิ่มกฎด้านล่างเพื่อคุมวินัยการลงทุน</div>`;
@@ -1692,7 +1765,6 @@
         }).join('');
       }
 
-      // Decision Log Table
       const tbody = document.getElementById('decisionLogBody');
       if (appState.decisionLog.length === 0) {
         tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-500">ยังไม่มีประวัติ Decision Log</td></tr>`;
@@ -1714,7 +1786,6 @@
 
     // --- TAB 3: QUANT MATRIX (RoC & Z-Score) ---
     function renderTab3(axesAttr) {
-      // Highlight Filter Buttons
       document.querySelectorAll('.qf-tier').forEach(btn => {
         const active = btn.dataset.val === appState.quantFilter.tier;
         btn.className = `qf-tier px-2.5 py-1 rounded-lg font-medium transition ${active ? 'bg-emerald-600 text-white' : 'text-slate-400 hover:text-white'}`;
@@ -1724,7 +1795,6 @@
         btn.className = `qf-axis px-2.5 py-1 rounded-lg font-medium transition ${active ? 'bg-violet-600 text-white' : 'text-slate-400 hover:text-white'}`;
       });
 
-      // Map contrib points by key
       const contribMap = {};
       ['growth', 'inflation', 'liquidity'].forEach(ax => {
         axesAttr[ax].contribs.forEach(c => { contribMap[c.key] = c.points; });
@@ -1742,9 +1812,10 @@
           : ind.tier === 'Coincident' ? 'bg-sky-500/15 text-sky-300 border-sky-500/30'
           : 'bg-slate-800 text-slate-300 border-slate-700';
         const isMonitor = ind.axis === 'monitor' || !ind.weight;
-        const pts = contribMap[key] ?? 0;
-        const z = Number(ind.z_score) || 0;
+        const pts = safeNum(contribMap[key], 0);
+        const z = safeNum(ind.z_score, 0);
         const zPct = ((clamp(z, -3, 3) + 3) / 6) * 100;
+        const ptsTxt = isMonitor ? 'Excl.' : (pts >= 0 ? '+' : '') + pts.toFixed(1);
 
         return `
           <tr class="hover:bg-slate-800/40 transition ${isMonitor ? 'bg-slate-950/40' : ''}">
@@ -1754,32 +1825,31 @@
             </td>
             <td class="py-2 px-2"><span class="text-[10px] font-mono px-1.5 py-0.5 rounded border ${tierCls}">${ind.tier}</span></td>
             <td class="py-2 px-2 font-mono text-[11px] uppercase ${isMonitor ? 'text-violet-300' : 'text-slate-400'}">${isMonitor ? 'MONITOR' : ind.axis}</td>
-            <td class="py-2 px-2 font-mono text-right text-slate-400">${isMonitor ? '—' : ind.weight.toFixed(1)}</td>
+            <td class="py-2 px-2 font-mono text-right text-slate-400">${isMonitor ? '—' : safeNum(ind.weight).toFixed(1)}</td>
             <td class="py-2 px-2 text-right">
-              <input type="number" step="any" value="${ind.value}" onchange="onQuantEdit('${key}','value',this.value)" class="w-20 bg-slate-950 border border-slate-800 focus:border-emerald-500 rounded px-1.5 py-1 font-mono text-right text-white focus:outline-none" />
+              <input type="number" step="any" value="${safeNum(ind.value)}" onchange="onQuantEdit('${key}','value',this.value)" class="w-20 bg-slate-950 border border-slate-800 focus:border-emerald-500 rounded px-1.5 py-1 font-mono text-right text-white focus:outline-none" />
             </td>
             <td class="py-2 px-2 text-right">
-              <input type="number" step="any" value="${ind.roc_1m}" onchange="onQuantEdit('${key}','roc_1m',this.value)" class="w-16 bg-slate-950 border border-slate-800 focus:border-emerald-500 rounded px-1.5 py-1 font-mono text-right ${ind.roc_1m >= 0 ? 'text-emerald-400' : 'text-rose-400'} focus:outline-none" />
+              <input type="number" step="any" value="${safeNum(ind.roc_1m)}" onchange="onQuantEdit('${key}','roc_1m',this.value)" class="w-16 bg-slate-950 border border-slate-800 focus:border-emerald-500 rounded px-1.5 py-1 font-mono text-right ${safeNum(ind.roc_1m) >= 0 ? 'text-emerald-400' : 'text-rose-400'} focus:outline-none" />
             </td>
             <td class="py-2 px-2 text-right">
-              <input type="number" step="any" value="${ind.roc_3m}" onchange="onQuantEdit('${key}','roc_3m',this.value)" class="w-16 bg-slate-950 border border-slate-800 focus:border-emerald-500 rounded px-1.5 py-1 font-mono text-right ${ind.roc_3m >= 0 ? 'text-emerald-400' : 'text-rose-400'} focus:outline-none" />
+              <input type="number" step="any" value="${safeNum(ind.roc_3m)}" onchange="onQuantEdit('${key}','roc_3m',this.value)" class="w-16 bg-slate-950 border border-slate-800 focus:border-emerald-500 rounded px-1.5 py-1 font-mono text-right ${safeNum(ind.roc_3m) >= 0 ? 'text-emerald-400' : 'text-rose-400'} focus:outline-none" />
             </td>
             <td class="py-2 px-2 min-w-[130px]">
               <div class="flex items-center gap-2">
-                <input type="number" step="0.05" value="${ind.z_score}" onchange="onQuantEdit('${key}','z_score',this.value)" class="w-14 bg-slate-950 border border-slate-800 focus:border-emerald-500 rounded px-1 py-1 font-mono text-right text-slate-200 focus:outline-none" />
+                <input type="number" step="0.05" value="${z}" onchange="onQuantEdit('${key}','z_score',this.value)" class="w-14 bg-slate-950 border border-slate-800 focus:border-emerald-500 rounded px-1 py-1 font-mono text-right text-slate-200 focus:outline-none" />
                 <div class="flex-1 relative h-1.5 bg-slate-800 rounded-full">
                   <div class="absolute inset-y-0 left-1/2 w-px bg-slate-500"></div>
                   <div class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-2.5 h-2.5 rounded-full ${z >= 0 ? 'bg-amber-400' : 'bg-sky-400'}" style="left:${zPct}%"></div>
                 </div>
               </div>
             </td>
-            <td class="py-2 px-2.5 font-mono font-bold text-right ${isMonitor ? 'text-slate-500' : (pts >= 0 ? 'text-emerald-400' : 'text-rose-400')}">${isMonitor ? 'Excl.' : `${pts >= 0 ? '+' : ''}${pts.toFixed(1)}`}</td>
+            <td class="py-2 px-2.5 font-mono font-bold text-right ${isMonitor ? 'text-slate-500' : (pts >= 0 ? 'text-emerald-400' : 'text-rose-400')}">${ptsTxt}</td>
           </tr>`;
       }).join('');
 
-      // Render Factor Attribution Bar Charts
       const sc = appState.data.regime.scores;
-      const totals = { growth: sc.growth_raw, inflation: sc.inflation_raw, liquidity: sc.liquidity_raw };
+      const totals = { growth: safeNum(sc.growth_raw), inflation: safeNum(sc.inflation_raw), liquidity: safeNum(sc.liquidity_raw) };
       ['growth', 'inflation', 'liquidity'].forEach(ax => {
         document.getElementById(`attrTotal_${ax}`).textContent = `Raw: ${totals[ax] >= 0 ? '+' : ''}${totals[ax]}`;
         const sorted = axesAttr[ax].contribs.slice().sort((a, b) => Math.abs(b.points) - Math.abs(a.points));
@@ -1857,7 +1927,7 @@
           </div>`;
       }).join('');
 
-      const done = CHECKLIST_DEFS.filter(d => appState.checklist[d.id]?.checked).length;
+      const done = CHECKLIST_DEFS.filter(d => appState.checklist[d.id] && appState.checklist[d.id].checked).length;
       const pct = Math.round((done / CHECKLIST_DEFS.length) * 100);
       document.getElementById('chkProgressText').textContent = `${done}/${CHECKLIST_DEFS.length} (${pct}%)`;
       document.getElementById('chkProgressBar').style.width = `${pct}%`;
@@ -1980,7 +2050,6 @@
       renderAll();
     }
 
-    // Checklist actions
     function setChecklistCat(c) { appState.checklistCat = c; renderTab4(); }
     function toggleChecklistItem(id) { appState.checklist[id].checked = !appState.checklist[id].checked; saveAppState(); renderTab4(); }
     function setChecklistSignal(id, sig) { appState.checklist[id].signal = sig; saveAppState(); renderTab4(); }
@@ -2004,7 +2073,7 @@
           const ind = inds[k];
           if (!ind) return;
           const mult = ind.axis === 'inflation' ? -1 : 1;
-          score += (ind.z_score * ind.direction * mult);
+          score += (safeNum(ind.z_score) * ind.direction * mult);
         });
         const avg = score / d.keys.length;
         appState.checklist[d.id].signal = avg >= 0.35 ? 'risk-on' : avg <= -0.35 ? 'risk-off' : 'neutral';
@@ -2110,7 +2179,7 @@
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const json = await res.json();
         appState.data = mergeMacroData(DEFAULT_MACRO_DATA, json);
-        appState.emaLockedToPython = Boolean(json?.regime?.scores?.growth_ema20 != null);
+        appState.emaLockedToPython = Boolean(json && json.regime && json.regime.scores && json.regime.scores.growth_ema20 != null);
         saveAppState();
         renderAll();
         if (!silent) showToast('โหลด ./macro_data.json (True 20D EMA) สำเร็จ', '📦');
@@ -2120,14 +2189,14 @@
     }
 
     function handleUploadMacroJson(e) {
-      const file = e.target.files?.[0];
+      const file = e.target.files && e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = ev => {
         try {
           const json = JSON.parse(ev.target.result);
           appState.data = mergeMacroData(DEFAULT_MACRO_DATA, json);
-          appState.emaLockedToPython = Boolean(json?.regime?.scores?.growth_ema20 != null);
+          appState.emaLockedToPython = Boolean(json && json.regime && json.regime.scores && json.regime.scores.growth_ema20 != null);
           saveAppState();
           renderAll();
           showToast(`นำเข้า ${file.name} (True 20D EMA) สำเร็จ`, '📂');
@@ -2149,7 +2218,7 @@
           const r = await fetchTimeout(mk(url), 6500);
           if (!r.ok) continue;
           const j = await r.json();
-          const p = j?.chart?.result?.[0]?.meta?.regularMarketPrice;
+          const p = j && j.chart && j.chart.result && j.chart.result[0] && j.chart.result[0].meta && j.chart.result[0].meta.regularMarketPrice;
           if (p != null && !isNaN(Number(p))) return Number(p);
         } catch (_) {}
       }
@@ -2165,18 +2234,15 @@
       const inds = appState.data.indicators;
       const tasks = [];
 
-      // BTC via Binance
       tasks.push(fetchTimeout('https://api.binance.com/api/v3/ticker/price?symbol=BTCUSDT', 5500)
-        .then(r => r.json()).then(d => { if (d.price) { inds.btc.value = Math.round(Number(d.price)); ok++; } }).catch(() => {}));
+        .then(r => r.json()).then(d => { if (d && d.price) { inds.btc.value = Math.round(Number(d.price)); ok++; } }).catch(() => {}));
 
-      // FX via ExchangeRate API
       tasks.push(fetchTimeout('https://open.er-api.com/v6/latest/USD', 5500)
         .then(r => r.json()).then(d => {
-          if (d?.rates?.JPY) { inds.usdjpy.value = +Number(d.rates.JPY).toFixed(2); ok++; }
-          if (d?.rates?.THB) { inds.usdthb.value = +Number(d.rates.THB).toFixed(2); ok++; }
+          if (d && d.rates && d.rates.JPY) { inds.usdjpy.value = +Number(d.rates.JPY).toFixed(2); ok++; }
+          if (d && d.rates && d.rates.THB) { inds.usdthb.value = +Number(d.rates.THB).toFixed(2); ok++; }
         }).catch(() => {}));
 
-      // Yahoo symbols
       [['us10y','^TNX',2],['wti','CL=F',2],['brent','BZ=F',2],['copper','HG=F',2],['gold','GC=F',0],['dxy','DX-Y.NYB',2],['vix','^VIX',2]].forEach(([k, sym, dec]) => {
         tasks.push(fetchYahoo(sym).then(v => { inds[k].value = +v.toFixed(dec); ok++; }).catch(() => {}));
       });
@@ -2207,4 +2273,72 @@
         `### ${REGIME_CATALOG[reg.code].emoji} Macro Quant Regime: **${reg.current}** (${reg.confidence_pct}%)`,
         `**Status:** ${reg.is_transitional ? 'Transitional' : `Confirmed ${reg.days_in_regime}D (20D EMA)`} | **Thesis:** ${breached.length ? `🚨 INVALIDATED (${breached.length} Breached)` : '✅ VALID'}`,
         `**EMA20 Scores:** Growth \`${sc.growth_ema20}\` | Inflation \`${sc.inflation_ema20}\` | Liquidity \`${sc.liquidity_ema20}\``,
-        `**Valuation Bridge:** Fwd P/E \`${vb.sp500_fwd_pe}x\` | E/P \`${vb.sp500_ey}%\` | US10Y \`${vb.us10y}%\` | Yield Gap \`${vb.equity_
+        `**Valuation Bridge:** Fwd P/E \`${vb.sp500_fwd_pe}x\` | E/P \`${vb.sp500_ey}%\` | US10Y \`${vb.us10y}%\` | Yield Gap \`${vb.equity_yield_gap}%\``,
+        `**Key Metrics:** HY OAS \`${inds.hy_oas.value}%\` | NFCI \`${inds.nfci.value}\` | SOFR-IORB \`${inds.sofr_iorb.value}bps\` | WTI \`$${inds.wti.value}\` | DXY \`${inds.dxy.value}\` | SPY-TLT Corr \`${appState.data.cross_asset.spy_tlt_corr60.value}\``,
+        `**Core Thesis:** ${appState.thesis.title}`
+      ].join('\n');
+
+      const ta = document.createElement('textarea');
+      ta.value = md;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast('คัดลอกรายงาน Markdown/Discord แล้ว', '📋'); }
+      catch (_) { showToast('ไม่สามารถคัดลอกได้', '⚠️'); }
+      document.body.removeChild(ta);
+    }
+
+    function exportFullStateJson() {
+      const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `macro-quant-board-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('ส่งออกไฟล์ JSON เรียบร้อย', '⬇️');
+    }
+
+    // =========================================================================
+    // 9. HELPERS & SAFE BOOTSTRAP
+    // =========================================================================
+    function esc(s) { return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+    function getNowTimeStr() { return new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }); }
+
+    let toastTimer;
+    function showToast(msg, icon = '✅') {
+      const el = document.getElementById('toastEl');
+      document.getElementById('toastMsg').textContent = msg;
+      document.getElementById('toastIcon').textContent = icon;
+      el.classList.remove('translate-y-16', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('translate-y-16', 'opacity-0'), 3000);
+    }
+
+    function bootstrapApp() {
+      try {
+        loadAppState();
+        renderAll();
+        if (location.protocol.startsWith('http')) {
+          reloadMacroJson(true);
+        }
+      } catch (err) {
+        showRuntimeError(err && err.message ? err.message : String(err));
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      window.addEventListener('DOMContentLoaded', bootstrapApp);
+    } else {
+      bootstrapApp();
+    }
+
+    window.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeMapModal();
+    });
+  </script>
+</body>
+</html>
