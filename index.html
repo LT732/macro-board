@@ -86,7 +86,7 @@
                 Macro Economics Quant Regime &amp; Investment Thesis Board
               </h1>
               <span class="text-[10px] font-mono font-semibold uppercase px-2 py-0.5 rounded-full bg-violet-500/15 text-violet-300 border border-violet-500/30">
-                V3.2.1 Quant Edition
+                V3.2.2 Quant Edition
               </span>
             </div>
             <div class="flex items-center gap-2 flex-wrap text-xs">
@@ -603,7 +603,7 @@
     </main>
 
     <footer class="text-center text-[11px] text-slate-500 pb-4">
-      Macro Economics Quant Regime &amp; Investment Thesis Board (V3.2.1 Quant Edition) • Auto-saved to localStorage
+      Macro Economics Quant Regime &amp; Investment Thesis Board (V3.2.2 Quant Edition) • Auto-saved to localStorage
     </footer>
   </div>
 
@@ -788,6 +788,19 @@
           { asset: 'Crypto (คริปโต)', tag: 'Wait for QE Pivot', cls: 'bg-rose-500/20 text-rose-300', text: 'เสี่ยงโดนเทขายช่วงแรกจาก Risk-Off รอสัญญาณลดดอกเบี้ยหรืออัดฉีดสภาพคล่องรอบใหม่' },
           { asset: 'Gold (ทองคำ)', tag: 'Strong Safe Haven', cls: 'bg-emerald-500/20 text-emerald-300', text: 'ได้แรงหนุนจาก Real Yield ปรับตัวลงและความต้องการสินทรัพย์ปลอดภัย' },
           { asset: 'FX & Bonds', tag: 'Long Bonds / USD / JPY', cls: 'bg-emerald-500/20 text-emerald-300', text: 'พันธบัตรรัฐบาลระยะยาวและสกุลเงินปลอดภัย (USD, JPY, CHF) ทำผลงานโดดเด่น' }
+        ]
+      },
+      TRANSITIONAL: {
+        code: 'TRANSITIONAL', name: 'Neutral / Transitional', emoji: '⚪',
+        sub: 'ตลาดอยู่ในโซนรอยต่อ (±15) ยังไม่เลือกทิศทางชัดเจน',
+        hex: '#94a3b8',
+        boxCls: 'bg-slate-500/15 border-slate-400/40 text-slate-200',
+        badgeCls: 'bg-slate-500/15 text-slate-200 border-slate-400/40',
+        playbook: [
+          { asset: 'Equities (หุ้น)', tag: 'Balanced / Quality', cls: 'bg-slate-500/25 text-slate-200', text: 'ถือน้ำหนักกลาง เน้นหุ้นคุณภาพกำไรสม่ำเสมอ (Quality) หลีกเลี่ยงการทุ่มข้างเดียวจนกว่าคะแนนจะหลุดกรอบ ±15' },
+          { asset: 'Crypto (คริปโต)', tag: 'Low Leverage / Wait', cls: 'bg-amber-500/20 text-amber-300', text: 'สัญญาณมหภาคยังไม่เลือกข้าง ลดการใช้ Leverage และจับตาทิศทาง Net Liquidity กับ DXY เป็นหลัก' },
+          { asset: 'Gold (ทองคำ)', tag: 'Core Hedge', cls: 'bg-emerald-500/20 text-emerald-300', text: 'คงสัดส่วนเป็นแกนป้องกันความเสี่ยงหลักระหว่างรอยต่อวัฏจักร โดยเฉพาะเมื่อ Yield และภูมิรัฐศาสตร์ยังผันผวน' },
+          { asset: 'FX & Bonds', tag: 'Short T-Bills / Cash', cls: 'bg-sky-500/20 text-sky-300', text: 'ถือสภาพคล่องและตั๋วเงินคลังระยะสั้น-กลางเพื่อรอดูความชัดเจนของทิศทางดอกเบี้ยและเงินเฟ้อ' }
         ]
       }
     };
@@ -1121,16 +1134,16 @@
           last.liquidity = lEma;
         }
       }
+      let quadCode = 'REFLATION';
+      if (gEma >= 0 && iEma < 0) quadCode = 'GOLDILOCKS';
+      else if (gEma >= 0 && iEma >= 0) quadCode = 'REFLATION';
+      else if (gEma < 0 && iEma >= 0) quadCode = 'STAGFLATION';
+      else quadCode = 'DEFLATION';
 
-      let code = 'REFLATION';
-      if (gEma >= 0 && iEma < 0) code = 'GOLDILOCKS';
-      else if (gEma >= 0 && iEma >= 0) code = 'REFLATION';
-      else if (gEma < 0 && iEma >= 0) code = 'STAGFLATION';
-      else code = 'DEFLATION';
-
-      reg.code = code;
-      reg.current = REGIME_CATALOG[code].name;
+      reg.quadrant_code = quadCode;
       reg.is_transitional = Math.abs(gEma) < 15 && Math.abs(iEma) < 15;
+      reg.code = reg.is_transitional ? 'TRANSITIONAL' : quadCode;
+      reg.current = REGIME_CATALOG[reg.code].name;
       reg.confidence_pct = Math.min(98, Math.max(15, Math.round((Math.hypot(gEma, iEma) / 75) * 100)));
 
       // Tail-Risk Alerts (fully sanitized)
@@ -1216,13 +1229,14 @@
     function renderHeader(breachedCount) {
       const reg = appState.data.regime;
       const def = REGIME_CATALOG[reg.code] || REGIME_CATALOG.REFLATION;
+      const quadDef = REGIME_CATALOG[reg.quadrant_code] || REGIME_CATALOG.REFLATION;
 
       const badge = document.getElementById('hdrRegimeBadge');
       badge.className = `inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg font-mono font-bold border text-[11px] ${def.badgeCls}`;
       badge.textContent = `${def.emoji} ${def.name.toUpperCase()}`;
 
       document.getElementById('hdrConfirmBadge').textContent = reg.is_transitional
-        ? '⚠️ Transitional Zone (20D EMA)'
+        ? `⚠️ Transitional (±15) • Lean: ${quadDef.name}`
         : `Confirmed: ${reg.days_in_regime}D (20D EMA)`;
 
       const emaSrcEl = document.getElementById('hdrEmaSourceBadge');
@@ -1247,14 +1261,21 @@
     function renderTab1() {
       const reg = appState.data.regime;
       const def = REGIME_CATALOG[reg.code] || REGIME_CATALOG.REFLATION;
+      const quadDef = REGIME_CATALOG[reg.quadrant_code] || REGIME_CATALOG.REFLATION;
       const sc = reg.scores;
 
       document.getElementById('heroRegimeBox').className = `xl:col-span-5 rounded-2xl p-4 border transition-all flex flex-col justify-center min-w-0 ${def.boxCls}`;
       document.getElementById('heroEmoji').textContent = def.emoji;
       document.getElementById('heroRegimeTitle').textContent = def.name.toUpperCase();
-      document.getElementById('heroRegimeSub').textContent = def.sub;
+      document.getElementById('heroRegimeSub').textContent = reg.is_transitional
+        ? `ตลาดอยู่ในโซนรอยต่อ (±15) — โน้มเอียงเล็กน้อยทาง ${quadDef.name}`
+        : def.sub;
       document.getElementById('heroConfidence').textContent = `Confidence: ${reg.confidence_pct}%`;
-      document.getElementById('heroTransitionalPill').classList.toggle('hidden', !reg.is_transitional);
+      const transPill = document.getElementById('heroTransitionalPill');
+      transPill.classList.toggle('hidden', !reg.is_transitional);
+      if (reg.is_transitional) {
+        transPill.textContent = `⚠️ Lean: ${quadDef.emoji} ${quadDef.name}`;
+      }
 
       const setGauge = (emaId, rawId, emaPtr, rawPtr, emaV, rawV, isInf = false) => {
         const eVal = safeNum(emaV);
@@ -1295,7 +1316,7 @@
       `).join('');
 
       renderTrajectorySvg(reg.trajectory, def.hex, def.name);
-      renderCrossAssetPanel(reg.code);
+      renderCrossAssetPanel(reg.code, reg.quadrant_code);
       renderFundingAndValuation();
     }
 
@@ -1516,11 +1537,16 @@
       const dG = +(lg - safeNum(first.growth)).toFixed(1);
       const dI = +(li - safeNum(first.inflation)).toFixed(1);
       const dirText = (dG >= 0 ? 'Growth เร่งตัวขึ้น' : 'Growth ชะลอตัวลง') + ' และ ' + (dI >= 0 ? 'แรงกดดันเงินเฟ้อ/ดอกเบี้ยเพิ่มขึ้น' : 'แรงกดดันเงินเฟ้อ/ดอกเบี้ยผ่อนคลายลง');
+      const reg = appState.data.regime;
+      const quadDef = REGIME_CATALOG[reg.quadrant_code] || REGIME_CATALOG.REFLATION;
+      const zoneSummary = reg.is_transitional
+        ? `ปัจจุบันอยู่ในโซนรอยต่อ <strong>${esc(regimeName)}</strong> — โน้มเอียงเล็กน้อยทาง ${esc(quadDef.name)}`
+        : `ปัจจุบันยืนอยู่ในโซน <strong>${esc(regimeName)}</strong>`;
       document.getElementById('trajectoryReadout').innerHTML = `
         <span class="font-mono font-bold text-white">Δ3M Trajectory Vector:</span>
         Growth <span class="font-mono font-bold ${dG >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${dG >= 0 ? '+' : ''}${dG}</span>,
         Inflation <span class="font-mono font-bold ${dI >= 0 ? 'text-amber-300' : 'text-sky-400'}">${dI >= 0 ? '+' : ''}${dI}</span>
-        → <span class="text-slate-200">${dirText} (ปัจจุบันยืนอยู่ในโซน <strong>${esc(regimeName)}</strong>)</span>`;
+        → <span class="text-slate-200">${dirText} (${zoneSummary})</span>`;
     }
 
     function showSvgTooltip(e, label, date, g, i, l, isModal = false) {
@@ -1555,7 +1581,7 @@
       document.getElementById('mapFullscreenModal').classList.add('hidden');
     }
 
-    function renderCrossAssetPanel(regimeCode) {
+    function renderCrossAssetPanel(regimeCode, quadrantCode) {
       const ca = appState.data.cross_asset;
       const grid = document.getElementById('crossAssetGrid');
 
@@ -1604,16 +1630,22 @@
       if (safeNum(ca.copper_gold.roc_1m) > 0) riskOnSignals++;
       if (safeNum(ca.xly_xlp.roc_1m) > 0) riskOnSignals++;
       if (safeNum(ca.hyg_ief.roc_1m) > 0) riskOnSignals++;
-      const macroIsGrowthPos = (regimeCode === 'GOLDILOCKS' || regimeCode === 'REFLATION');
-      const confirmed = (macroIsGrowthPos && riskOnSignals >= 2) || (!macroIsGrowthPos && riskOnSignals <= 1);
 
       const meter = document.getElementById('crossAssetMeterBadge');
-      meter.className = `inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border self-start md:self-auto ${
-        confirmed ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35' : 'bg-amber-500/15 text-amber-300 border-amber-500/35'
-      }`;
-      meter.textContent = confirmed
-        ? `✅ CONFIRMED (${riskOnSignals}/3 Risk-On Ratios สอดคล้องกับ Macro)`
-        : `⚠️ DIVERGENCE (${riskOnSignals}/3 Risk-On Ratios ขัดแย้งกับ Macro)`;
+      if (regimeCode === 'TRANSITIONAL') {
+        const quadDef = REGIME_CATALOG[quadrantCode] || REGIME_CATALOG.REFLATION;
+        meter.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border self-start md:self-auto bg-slate-500/15 text-slate-200 border-slate-500/40';
+        meter.textContent = `⚖️ MIXED / TRANSITIONAL (${riskOnSignals}/3 Risk-On Ratios • Lean: ${quadDef.name})`;
+      } else {
+        const macroIsGrowthPos = (regimeCode === 'GOLDILOCKS' || regimeCode === 'REFLATION');
+        const confirmed = (macroIsGrowthPos && riskOnSignals >= 2) || (!macroIsGrowthPos && riskOnSignals <= 1);
+        meter.className = `inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border self-start md:self-auto ${
+          confirmed ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35' : 'bg-amber-500/15 text-amber-300 border-amber-500/35'
+        }`;
+        meter.textContent = confirmed
+          ? `✅ CONFIRMED (${riskOnSignals}/3 Risk-On Ratios สอดคล้องกับ Macro)`
+          : `⚠️ DIVERGENCE (${riskOnSignals}/3 Risk-On Ratios ขัดแย้งกับ Macro)`;
+      }
 
       const corrVal = safeNum(ca.spy_tlt_corr60.value);
       const rsp1m = safeNum(ca.rsp_spy.roc_1m);
@@ -2065,7 +2097,9 @@
       const inds = appState.data.indicators;
       CHECKLIST_DEFS.forEach(d => {
         if (d.keys.length === 0) {
-          appState.checklist[d.id].signal = sc.growth_ema20 >= 0 && sc.inflation_ema20 < 0 ? 'risk-on' : sc.growth_ema20 < 0 ? 'risk-off' : 'neutral';
+          appState.checklist[d.id].signal = appState.data.regime.is_transitional
+            ? 'neutral'
+            : (sc.growth_ema20 >= 0 && sc.inflation_ema20 < 0 ? 'risk-on' : sc.growth_ema20 < 0 ? 'risk-off' : 'neutral');
           return;
         }
         let score = 0;
@@ -2249,11 +2283,18 @@
 
       await Promise.allSettled(tasks);
       if (ok > 0) {
-        appState.emaLockedToPython = false;
-        appState.data.meta.generated_at_ict = `Live Sync (${getNowTimeStr()})`;
+        // คงสถานะ emaLockedToPython เดิมไว้ เพื่อไม่ให้การเช็คราคาสดระหว่างวันไปทับค่า True 20D EMA ของ Python
+        appState.data.meta.generated_at_ict = appState.emaLockedToPython
+          ? `Live Spot (${getNowTimeStr()}) • EMA20 Locked`
+          : `Live Sync (${getNowTimeStr()})`;
         saveAppState();
         renderAll();
-        showToast(`Sync ราคาสดสำเร็จ ${ok} รายการ`, '⚡');
+        showToast(
+          appState.emaLockedToPython
+            ? `Sync ราคาสดสำเร็จ ${ok} รายการ (คงค่า True 20D EMA จาก Python)`
+            : `Sync ราคาสดสำเร็จ ${ok} รายการ`,
+          '⚡'
+        );
       } else {
         showToast('ไม่สามารถดึงราคาสดได้ในขณะนี้ (CORS/Offline)', '⚠️');
       }
@@ -2270,8 +2311,8 @@
       const breached = rules.filter(r => r.breached);
 
       const md = [
-        `### ${REGIME_CATALOG[reg.code].emoji} Macro Quant Regime: **${reg.current}** (${reg.confidence_pct}%)`,
-        `**Status:** ${reg.is_transitional ? 'Transitional' : `Confirmed ${reg.days_in_regime}D (20D EMA)`} | **Thesis:** ${breached.length ? `🚨 INVALIDATED (${breached.length} Breached)` : '✅ VALID'}`,
+        `### ${REGIME_CATALOG[reg.code].emoji} Macro Quant Regime: **${reg.current}** (${reg.confidence_pct}%)${reg.is_transitional && reg.quadrant_code ? ` — Lean: ${REGIME_CATALOG[reg.quadrant_code].name}` : ''}`,
+        `**Status:** ${reg.is_transitional ? 'Transitional (±15)' : `Confirmed ${reg.days_in_regime}D (20D EMA)`} | **Thesis:** ${breached.length ? `🚨 INVALIDATED (${breached.length} Breached)` : '✅ VALID'}`,
         `**EMA20 Scores:** Growth \`${sc.growth_ema20}\` | Inflation \`${sc.inflation_ema20}\` | Liquidity \`${sc.liquidity_ema20}\``,
         `**Valuation Bridge:** Fwd P/E \`${vb.sp500_fwd_pe}x\` | E/P \`${vb.sp500_ey}%\` | US10Y \`${vb.us10y}%\` | Yield Gap \`${vb.equity_yield_gap}%\``,
         `**Key Metrics:** HY OAS \`${inds.hy_oas.value}%\` | NFCI \`${inds.nfci.value}\` | SOFR-IORB \`${inds.sofr_iorb.value}bps\` | WTI \`$${inds.wti.value}\` | DXY \`${inds.dxy.value}\` | SPY-TLT Corr \`${appState.data.cross_asset.spy_tlt_corr60.value}\``,
