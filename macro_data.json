@@ -1,7 +1,7 @@
 {
   "meta": {
-    "generated_at_utc": "2026-12-30T15:54:52Z",
-    "generated_at_ict": "2026-12-30 22:54 ICT",
+    "generated_at_utc": "2026-12-31T07:00:11Z",
+    "generated_at_ict": "2026-12-31 14:00 ICT",
     "version": "3.1-quant-python",
     "data_sources": [
       "FRED Public CSV",
@@ -12,45 +12,45 @@
     "current": "Deflation / Risk-Off",
     "code": "DEFLATION",
     "confirmed": false,
-    "days_in_regime": 14,
+    "days_in_regime": 15,
     "confidence_pct": 15,
     "is_transitional": true,
     "scores": {
-      "growth_raw": 0.8,
-      "inflation_raw": -11.5,
-      "liquidity_raw": -17.0,
-      "growth_ema20": -4.5,
-      "inflation_ema20": -2.5,
-      "liquidity_ema20": -20.3
+      "growth_raw": 11.1,
+      "inflation_raw": -7.5,
+      "liquidity_raw": -16.4,
+      "growth_ema20": -3.1,
+      "inflation_ema20": -2.9,
+      "liquidity_ema20": -20.0
     },
     "trajectory": [
       {
         "label": "3M Ago",
-        "date": "2026-10-02",
-        "growth": 24.7,
-        "inflation": 53.5,
-        "liquidity": -3.7
+        "date": "2026-10-05",
+        "growth": 24.8,
+        "inflation": 53.2,
+        "liquidity": -4.8
       },
       {
         "label": "1M Ago",
-        "date": "2026-12-01",
-        "growth": -7.0,
-        "inflation": 6.9,
+        "date": "2026-12-02",
+        "growth": -6.8,
+        "inflation": 6.6,
         "liquidity": -28.7
       },
       {
         "label": "1W Ago",
-        "date": "2026-12-23",
-        "growth": -9.0,
-        "inflation": -2.2,
-        "liquidity": -23.6
+        "date": "2026-12-24",
+        "growth": -7.7,
+        "inflation": -1.8,
+        "liquidity": -22.7
       },
       {
         "label": "Now (EMA20)",
-        "date": "2026-12-30",
-        "growth": -4.5,
-        "inflation": -2.5,
-        "liquidity": -20.3
+        "date": "2026-12-31",
+        "growth": -3.1,
+        "inflation": -2.9,
+        "liquidity": -20.0
       }
     ],
     "tail_risk_alerts": []
@@ -64,9 +64,9 @@
       "weight": 1.4,
       "direction": 1,
       "value": 5.06,
-      "roc_1m": 0.01,
-      "roc_3m": -0.21,
-      "z_score": 2.17,
+      "roc_1m": -0.02,
+      "roc_3m": -0.25,
+      "z_score": 2.14,
       "as_of": "2026-12-30",
       "source": "Yahoo ^TNX / FRED DGS10"
     },
@@ -81,7 +81,7 @@
       "roc_1m": -0.14,
       "roc_3m": -0.49,
       "z_score": 0.87,
-      "as_of": "2026-12-29",
+      "as_of": "2026-12-30",
       "source": "FRED T10Y3M"
     },
     "t10y2y": {
@@ -91,11 +91,11 @@
       "axis": "growth",
       "weight": 1.2,
       "direction": 1,
-      "value": 0.22,
-      "roc_1m": 0.0,
-      "roc_3m": -0.23,
-      "z_score": -0.15,
-      "as_of": "2026-12-29",
+      "value": 0.23,
+      "roc_1m": 0.02,
+      "roc_3m": -0.24,
+      "z_score": -0.12,
+      "as_of": "2026-12-30",
       "source": "FRED T10Y2Y"
     },
     "real10y": {
@@ -105,11 +105,11 @@
       "axis": "inflation",
       "weight": 1.4,
       "direction": 1,
-      "value": 2.87,
-      "roc_1m": -0.01,
-      "roc_3m": -0.05,
-      "z_score": 2.59,
-      "as_of": "2026-12-28",
+      "value": 2.89,
+      "roc_1m": -0.02,
+      "roc_3m": -0.06,
+      "z_score": 2.63,
+      "as_of": "2026-12-29",
       "source": "FRED DFII10"
     },
     "breakeven10y": {
@@ -119,11 +119,11 @@
       "axis": "inflation",
       "weight": 1.5,
       "direction": 1,
-      "value": 2.18,
+      "value": 2.16,
       "roc_1m": 0.0,
-      "roc_3m": -0.18,
-      "z_score": -1.43,
-      "as_of": "2026-12-29",
+      "roc_3m": -0.2,
+      "z_score": -1.66,
+      "as_of": "2026-12-30",
       "source": "FRED T10YIE"
     },
     "fed_net_liq": {
@@ -134,10 +134,10 @@
       "weight": 1.8,
       "direction": 1,
       "value": 5.86,
-      "roc_1m": 0.47,
-      "roc_3m": 1.11,
+      "roc_1m": 1.44,
+      "roc_3m": 1.1,
       "z_score": -0.49,
-      "as_of": "2026-12-30",
+      "as_of": "2026-12-31",
       "source": "FRED WALCL-TGA-RRP"
     },
     "nfci": {
@@ -150,7 +150,7 @@
       "value": -0.46,
       "roc_1m": -0.03,
       "roc_3m": 0.03,
-      "z_score": 0.21,
+      "z_score": 0.22,
       "as_of": "2026-12-25",
       "source": "FRED NFCI"
     },
@@ -162,7 +162,7 @@
       "weight": 1.2,
       "direction": 1,
       "value": 2.95,
-      "roc_1m": -0.45,
+      "roc_1m": 1.55,
       "roc_3m": 0.08,
       "z_score": -1.12,
       "as_of": "2026-12-23",
@@ -176,10 +176,10 @@
       "weight": 1.4,
       "direction": -1,
       "value": 6.0,
-      "roc_1m": -6.0,
-      "roc_3m": 8.0,
-      "z_score": 1.54,
-      "as_of": "2026-12-30",
+      "roc_1m": -3.0,
+      "roc_3m": 7.0,
+      "z_score": 1.53,
+      "as_of": "2026-12-31",
       "source": "FRED SOFR-IORB"
     },
     "hy_oas": {
@@ -190,8 +190,8 @@
       "weight": 1.8,
       "direction": -1,
       "value": 3.51,
-      "roc_1m": 0.0,
-      "roc_3m": 0.41,
+      "roc_1m": 0.03,
+      "roc_3m": 0.39,
       "z_score": 1.44,
       "as_of": "2026-12-29",
       "source": "FRED BAMLH0A0HYM2"
@@ -205,8 +205,8 @@
       "direction": -1,
       "value": 184.5,
       "roc_1m": -4.9,
-      "roc_3m": -7.98,
-      "z_score": -2.76,
+      "roc_3m": -6.94,
+      "z_score": -2.74,
       "as_of": "2026-12-19",
       "source": "FRED IC4WSA"
     },
@@ -217,11 +217,11 @@
       "axis": "inflation",
       "weight": 1.6,
       "direction": 1,
-      "value": 76.91,
-      "roc_1m": -10.99,
-      "roc_3m": -15.59,
-      "z_score": 0.14,
-      "as_of": "2026-12-30",
+      "value": 79.39,
+      "roc_1m": -8.74,
+      "roc_3m": -11.23,
+      "z_score": 0.35,
+      "as_of": "2026-12-31",
       "source": "Yahoo CL=F"
     },
     "brent": {
@@ -231,11 +231,11 @@
       "axis": "inflation",
       "weight": 1.2,
       "direction": 1,
-      "value": 84.98,
-      "roc_1m": -10.35,
-      "roc_3m": -16.89,
-      "z_score": 0.39,
-      "as_of": "2026-12-30",
+      "value": 87.54,
+      "roc_1m": -8.17,
+      "roc_3m": -12.74,
+      "z_score": 0.58,
+      "as_of": "2026-12-31",
       "source": "Yahoo BZ=F"
     },
     "copper": {
@@ -245,11 +245,11 @@
       "axis": "growth",
       "weight": 1.4,
       "direction": 1,
-      "value": 5.51,
-      "roc_1m": 0.05,
-      "roc_3m": -15.17,
-      "z_score": 0.49,
-      "as_of": "2026-12-30",
+      "value": 6.31,
+      "roc_1m": 12.95,
+      "roc_3m": -4.14,
+      "z_score": 1.44,
+      "as_of": "2026-12-31",
       "source": "Yahoo HG=F"
     },
     "gold": {
@@ -259,11 +259,11 @@
       "axis": "inflation",
       "weight": 0.9,
       "direction": 1,
-      "value": 3552.0,
-      "roc_1m": -2.09,
-      "roc_3m": -14.66,
-      "z_score": 0.1,
-      "as_of": "2026-12-30",
+      "value": 3576.0,
+      "roc_1m": -2.81,
+      "roc_3m": -13.97,
+      "z_score": 0.12,
+      "as_of": "2026-12-31",
       "source": "Yahoo GC=F"
     },
     "dxy": {
@@ -273,11 +273,11 @@
       "axis": "liquidity",
       "weight": 1.3,
       "direction": -1,
-      "value": 106.82,
-      "roc_1m": 2.01,
-      "roc_3m": 4.8,
-      "z_score": 1.55,
-      "as_of": "2026-12-30",
+      "value": 107.04,
+      "roc_1m": 2.1,
+      "roc_3m": 4.77,
+      "z_score": 1.61,
+      "as_of": "2026-12-31",
       "source": "Yahoo DX-Y.NYB"
     },
     "usdjpy": {
@@ -287,11 +287,11 @@
       "axis": "liquidity",
       "weight": 0.8,
       "direction": -1,
-      "value": 162.27,
-      "roc_1m": 1.67,
-      "roc_3m": 2.75,
-      "z_score": 1.56,
-      "as_of": "2026-12-30",
+      "value": 162.43,
+      "roc_1m": 1.07,
+      "roc_3m": 2.98,
+      "z_score": 1.58,
+      "as_of": "2026-12-31",
       "source": "Yahoo JPY=X"
     },
     "usdthb": {
@@ -301,11 +301,11 @@
       "axis": "liquidity",
       "weight": 0.6,
       "direction": -1,
-      "value": 33.95,
-      "roc_1m": 0.17,
-      "roc_3m": 0.92,
-      "z_score": 0.23,
-      "as_of": "2026-12-30",
+      "value": 33.88,
+      "roc_1m": -0.15,
+      "roc_3m": 1.04,
+      "z_score": 0.19,
+      "as_of": "2026-12-31",
       "source": "Yahoo THB=X"
     },
     "vix": {
@@ -315,10 +315,10 @@
       "axis": "liquidity",
       "weight": 1.3,
       "direction": -1,
-      "value": 15.86,
-      "roc_1m": -17.65,
-      "roc_3m": 3.59,
-      "z_score": -0.45,
+      "value": 16.82,
+      "roc_1m": -8.49,
+      "roc_3m": 8.38,
+      "z_score": -0.23,
       "as_of": "2026-12-30",
       "source": "Yahoo ^VIX"
     },
@@ -329,10 +329,10 @@
       "axis": "liquidity",
       "weight": 1.4,
       "direction": -1,
-      "value": 89.6,
-      "roc_1m": -1.01,
-      "roc_3m": -16.45,
-      "z_score": -0.01,
+      "value": 88.6,
+      "roc_1m": -0.88,
+      "roc_3m": -21.97,
+      "z_score": -0.07,
       "as_of": "2026-12-30",
       "source": "Yahoo ^MOVE"
     },
@@ -343,11 +343,11 @@
       "axis": "liquidity",
       "weight": 1.0,
       "direction": 1,
-      "value": 48816.0,
-      "roc_1m": -18.12,
-      "roc_3m": -42.23,
-      "z_score": -1.66,
-      "as_of": "2026-12-30",
+      "value": 50887.0,
+      "roc_1m": -13.56,
+      "roc_3m": -40.68,
+      "z_score": -1.56,
+      "as_of": "2026-12-31",
       "source": "Yahoo BTC-USD"
     },
     "cpi_yoy": {
@@ -374,7 +374,7 @@
       "value": 3.41,
       "roc_1m": 0.0,
       "roc_3m": 0.09,
-      "z_score": 2.37,
+      "z_score": 2.36,
       "as_of": "2026-11-01",
       "source": "FRED PCEPILFE"
     },
@@ -388,7 +388,7 @@
       "value": 4.0,
       "roc_1m": 0.0,
       "roc_3m": -0.1,
-      "z_score": -1.14,
+      "z_score": -1.15,
       "as_of": "2026-11-01",
       "source": "FRED UNRATE"
     }
@@ -397,40 +397,40 @@
     "copper_gold": {
       "name": "Copper / Gold",
       "pair": "HG=F / GC=F",
-      "value": 0.00155,
-      "roc_1m": 2.19,
-      "roc_3m": -0.6,
-      "z_score": 0.16,
+      "value": 0.00177,
+      "roc_1m": 16.22,
+      "roc_3m": 11.43,
+      "z_score": 1.11,
       "signal": "Reflation / Growth",
       "desc": "ทองแดงแข็งกว่าทองคำ สะท้อนอุปสงค์เศรษฐกิจจริงยังยืนได้"
     },
     "xly_xlp": {
       "name": "Cyclicals / Defensives",
       "pair": "XLY / XLP",
-      "value": 1.33,
-      "roc_1m": -1.42,
-      "roc_3m": -3.24,
-      "z_score": -0.32,
-      "signal": "Defensive Rotation",
-      "desc": "เม็ดเงินในตลาดหุ้นหมุนเข้ากลุ่มสินค้าจำเป็นเชิงรับ (Risk-Off)"
+      "value": 1.34,
+      "roc_1m": 0.12,
+      "roc_3m": -2.72,
+      "z_score": -0.3,
+      "signal": "Risk-On Rotation",
+      "desc": "เม็ดเงินในตลาดหุ้นยังเลือกกลุ่มฟุ่มเฟือยมากกว่ากลุ่มตั้งรับ"
     },
     "hyg_ief": {
       "name": "Credit Appetite",
       "pair": "HYG / IEF",
-      "value": 0.842,
-      "roc_1m": 0.14,
-      "roc_3m": -1.99,
-      "z_score": 1.18,
-      "signal": "Credit Healthy",
-      "desc": "หุ้นกู้ High Yield แกร่งกว่าพันธบัตรรัฐบาล ไม่พบสัญญาณ Credit Stress"
+      "value": 0.84,
+      "roc_1m": -0.28,
+      "roc_3m": -2.4,
+      "z_score": 1.12,
+      "signal": "Credit Caution",
+      "desc": "พันธบัตรรัฐบาลแกร่งกว่าหุ้นกู้ High Yield ตลาดเริ่มระวังความเสี่ยงสินเชื่อ"
     },
     "rsp_spy": {
       "name": "Market Breadth",
       "pair": "RSP / SPY",
       "value": 0.295,
-      "roc_1m": -0.18,
-      "roc_3m": 8.35,
-      "z_score": 0.01,
+      "roc_1m": -0.64,
+      "roc_3m": 8.4,
+      "z_score": 0.02,
       "signal": "Narrow Breadth",
       "desc": "ดัชนีพึ่งพาหุ้นขนาดใหญ่ (Mega-Cap) มากกว่าการขึ้นกระจายทั้งตลาด"
     },
@@ -438,19 +438,19 @@
       "name": "60D Stock-Bond Corr",
       "pair": "SPY vs TLT",
       "value": -0.32,
-      "roc_1m": -0.24,
-      "roc_3m": -0.8,
-      "z_score": -2.18,
+      "roc_1m": -0.23,
+      "roc_3m": -0.78,
+      "z_score": -2.14,
       "signal": "Hedge Works",
       "desc": "ความสัมพันธ์เป็นลบ พันธบัตรรัฐบาลช่วยป้องกันความเสี่ยงให้พอร์ตหุ้นได้ดี"
     }
   },
   "valuation_bridge": {
-    "sp500_fwd_pe": 22.26,
-    "sp500_ey": 4.49,
+    "sp500_fwd_pe": 22.13,
+    "sp500_ey": 4.52,
     "us10y": 5.06,
-    "equity_yield_gap": -0.57,
-    "real_rate_10y": 2.87,
+    "equity_yield_gap": -0.54,
+    "real_rate_10y": 2.89,
     "hy_oas": 3.51
   }
 }
