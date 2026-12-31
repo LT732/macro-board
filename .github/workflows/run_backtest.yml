@@ -11,6 +11,10 @@ on:
         description: 'จำนวนวันทำการยืนยัน Regime (แนะนำ 5)'
         required: true
         default: '5'
+      fred_api_key:
+        description: 'Optional: Free FRED API Key (ปล่อยว่างได้ จะดึง CSV/curl อัตโนมัติ)'
+        required: false
+        default: ''
 
 permissions:
   contents: write
@@ -31,7 +35,17 @@ jobs:
         run: pip install --no-cache-dir pandas numpy requests yfinance matplotlib
 
       - name: Execute Historical Backtest
-        run: python backtest_macro_regime.py --years ${{ github.event.inputs.years || '15' }} --confirm-days ${{ github.event.inputs.confirm_days || '5' }}
+        env:
+          FRED_API_KEY: ${{ github.event.inputs.fred_api_key }}
+        run: |
+          SCRIPT=$(ls backtest_macro_regime*.py 2>/dev/null | head -n 1 || true)
+          if [ -z "$SCRIPT" ]; then
+            echo "[ERROR] ไม่พบไฟล์ backtest_macro_regime.py ในกล่อง repository! รายชื่อไฟล์ที่มีอยู่:"
+            ls -la
+            exit 1
+          fi
+          echo "Running script: $SCRIPT"
+          python -u "$SCRIPT" --years "${{ github.event.inputs.years || '15' }}" --confirm-days "${{ github.event.inputs.confirm_days || '5' }}"
 
       - name: Upload Backtest Artifacts (Charts & CSV)
         uses: actions/upload-artifact@v4
