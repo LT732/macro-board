@@ -86,7 +86,7 @@
                 Macro Economics Quant Regime &amp; Investment Thesis Board
               </h1>
               <span class="text-[10px] font-mono font-semibold uppercase px-2 py-0.5 rounded-full bg-violet-500/15 text-violet-300 border border-violet-500/30">
-                V3.1 Quant Edition
+                V3.2 Quant Edition
               </span>
             </div>
             <div class="flex items-center gap-2 flex-wrap text-xs">
@@ -97,6 +97,10 @@
               <!-- Confirmed / Transitional Status -->
               <span id="hdrConfirmBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg font-mono text-[11px] bg-slate-800 text-slate-300 border border-slate-700">
                 Confirmed: 14D (20D EMA)
+              </span>
+              <!-- EMA Source Pill (True Python EMA20 vs Estimated Manual/Live) -->
+              <span id="hdrEmaSourceBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg font-mono text-[10px] bg-emerald-500/10 text-emerald-300 border border-emerald-500/30">
+                True 20D EMA (Python)
               </span>
               <!-- Blinking Thesis Invalidated Badge -->
               <button id="hdrInvalidBadge" onclick="switchTab('thesis')" class="hidden inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg font-mono font-bold text-[11px] bg-rose-600 text-white border border-rose-400 blink-danger cursor-pointer">
@@ -341,7 +345,7 @@
         <div id="crossAssetExplanation" class="bg-slate-950/75 border border-slate-800 rounded-xl p-3 text-xs text-slate-300 leading-relaxed"></div>
       </section>
 
-      <!-- 1C. Funding Stress & Valuation Discount-Rate Bridge (2 Side-by-Side Cards) -->
+      <!-- 1D. Funding Stress & Valuation Discount-Rate Bridge (2 Side-by-Side Cards) -->
       <section class="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <!-- Left Card: Funding & Liquidity Stress -->
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-lg space-y-3.5">
@@ -498,8 +502,8 @@
       <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-lg space-y-4">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div>
-            <h2 class="text-sm sm:text-base font-bold text-white">Quant Matrix — 24 Indicators (60% RoC Momentum + 40% Z-Score Extreme)</h2>
-            <p class="text-xs text-slate-400">แก้ไขค่า Value, 1M RoC, 3M RoC หรือ Z-Score ได้ทันที ระบบจะคำนวณคะแนน 3 แกน, อัปเดตกราฟ 2×2 และตรวจ Invalidation Triggers แบบ Real-Time</p>
+            <h2 class="text-sm sm:text-base font-bold text-white">Quant Matrix — 27 Indicators (26 Active + 1 Monitor • 60% RoC + 40% Z-Score)</h2>
+            <p class="text-xs text-slate-400">เพิ่มข้อมูลเศรษฐกิจจริง (PERMIT, INDPRO YoY, RRSFS YoY) และถอด Gold ออกจากการคิดคะแนนแกน Inflation เพื่อลดการหักล้างกับ Real Yield • แก้ไขตัวเลขเพื่อจำลองผลแบบ Real-Time ได้ทันที</p>
           </div>
           <!-- Filters -->
           <div class="flex flex-wrap items-center gap-2 text-xs">
@@ -514,11 +518,12 @@
               <button onclick="setQuantFilter('axis','growth')" data-val="growth" class="qf-axis px-2.5 py-1 rounded-lg font-medium transition">Growth</button>
               <button onclick="setQuantFilter('axis','inflation')" data-val="inflation" class="qf-axis px-2.5 py-1 rounded-lg font-medium transition">Inflation</button>
               <button onclick="setQuantFilter('axis','liquidity')" data-val="liquidity" class="qf-axis px-2.5 py-1 rounded-lg font-medium transition">Liquidity</button>
+              <button onclick="setQuantFilter('axis','monitor')" data-val="monitor" class="qf-axis px-2.5 py-1 rounded-lg font-medium transition">Monitor</button>
             </div>
           </div>
         </div>
 
-        <!-- 24 Indicators Editable Table -->
+        <!-- 27 Indicators Editable Table -->
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse text-xs">
             <thead>
@@ -596,7 +601,7 @@
     </main>
 
     <footer class="text-center text-[11px] text-slate-500 pb-4">
-      Macro Economics Quant Regime &amp; Investment Thesis Board (V3.1 Quant Edition) • Auto-saved to localStorage
+      Macro Economics Quant Regime &amp; Investment Thesis Board (V3.2 Quant Edition) • Auto-saved to localStorage
     </footer>
   </div>
 
@@ -636,13 +641,13 @@
   <!-- ==================== JAVASCRIPT APPLICATION ==================== -->
   <script>
     // =========================================================================
-    // 1. EMBEDDED DEFAULT_MACRO_DATA (EXACT SCHEMA FOR macro_data.json)
+    // 1. EMBEDDED DEFAULT_MACRO_DATA (EXACT SCHEMA FOR macro_data.json V3.2)
     // =========================================================================
     const DEFAULT_MACRO_DATA = {
       meta: {
         generated_at_utc: "2026-12-30T15:00:00Z",
         generated_at_ict: "2026-12-30 22:00 ICT",
-        version: "3.0-quant",
+        version: "3.2-quant",
         data_sources: ["FRED", "Yahoo Finance", "Binance", "Embedded Baseline"]
       },
       regime: {
@@ -680,10 +685,13 @@
         sofr_iorb:    { name: "SOFR - IORB Spread", unit: "bps", tier: "Leading", axis: "liquidity", weight: 1.4, direction: -1, value: 6.0, roc_1m: 3.0, roc_3m: 5.0, z_score: 0.80, as_of: "2026-12-30", source: "FRED SOFR-IORB" },
         hy_oas:       { name: "HY Credit Spread (OAS)", unit: "%", tier: "Leading", axis: "growth", weight: 1.8, direction: -1, value: 3.15, roc_1m: -0.10, roc_3m: -0.25, z_score: -0.78, as_of: "2026-12-29", source: "FRED BAMLH0A0HYM2" },
         ic4wsa:       { name: "Initial Jobless Claims 4W", unit: "K", tier: "Leading", axis: "growth", weight: 1.5, direction: -1, value: 214, roc_1m: -1.80, roc_3m: -3.20, z_score: -0.62, as_of: "2026-12-26", source: "FRED IC4WSA" },
+        permit:       { name: "US Building Permits", unit: "K", tier: "Leading", axis: "growth", weight: 1.4, direction: 1, value: 1485, roc_1m: 1.80, roc_3m: 3.40, z_score: 0.35, as_of: "2026-12-18", source: "FRED PERMIT" },
+        indpro_yoy:   { name: "US Industrial Prod YoY", unit: "%", tier: "Coincident", axis: "growth", weight: 1.3, direction: 1, value: 1.45, roc_1m: 0.30, roc_3m: 0.65, z_score: 0.42, as_of: "2026-12-17", source: "FRED INDPRO" },
+        rrsfs_yoy:    { name: "US Real Retail Sales YoY", unit: "%", tier: "Coincident", axis: "growth", weight: 1.3, direction: 1, value: 1.80, roc_1m: 0.25, roc_3m: 0.55, z_score: 0.48, as_of: "2026-12-17", source: "FRED RRSFS" },
         wti:          { name: "WTI Crude Oil", unit: "$", tier: "Leading", axis: "inflation", weight: 1.6, direction: 1, value: 81.2, roc_1m: 5.40, roc_3m: 11.80, z_score: 1.12, as_of: "2026-12-30", source: "Yahoo CL=F" },
         brent:        { name: "Brent Crude Oil", unit: "$", tier: "Leading", axis: "inflation", weight: 1.2, direction: 1, value: 91.0, roc_1m: 6.10, roc_3m: 13.40, z_score: 1.35, as_of: "2026-12-30", source: "Yahoo BZ=F" },
         copper:       { name: "Copper Futures (HG)", unit: "$", tier: "Leading", axis: "growth", weight: 1.4, direction: 1, value: 4.35, roc_1m: 2.10, roc_3m: 4.80, z_score: 0.68, as_of: "2026-12-30", source: "Yahoo HG=F" },
-        gold:         { name: "Gold (XAU/USD)", unit: "$", tier: "Coincident", axis: "inflation", weight: 0.9, direction: 1, value: 3639, roc_1m: -1.40, roc_3m: 3.20, z_score: 0.95, as_of: "2026-12-30", source: "Yahoo GC=F" },
+        gold:         { name: "Gold (XAU/USD)", unit: "$", tier: "Coincident", axis: "monitor", weight: 0.0, direction: 1, value: 3639, roc_1m: -1.40, roc_3m: 3.20, z_score: 0.95, as_of: "2026-12-30", source: "Yahoo GC=F (Monitor Only)" },
         dxy:          { name: "US Dollar Index (DXY)", unit: "idx", tier: "Coincident", axis: "liquidity", weight: 1.3, direction: -1, value: 106.2, roc_1m: 1.45, roc_3m: 3.80, z_score: 1.25, as_of: "2026-12-30", source: "Yahoo DX-Y.NYB" },
         usdjpy:       { name: "USD/JPY", unit: "¥", tier: "Coincident", axis: "liquidity", weight: 0.8, direction: -1, value: 162.0, roc_1m: 1.80, roc_3m: 4.50, z_score: 1.42, as_of: "2026-12-30", source: "FX API" },
         usdthb:       { name: "USD/THB", unit: "฿", tier: "Coincident", axis: "liquidity", weight: 0.6, direction: -1, value: 34.80, roc_1m: 0.90, roc_3m: 2.10, z_score: 0.55, as_of: "2026-12-30", source: "FX API" },
@@ -795,7 +803,7 @@
       { id: 11, cat: 'risk', title: 'ดัชนีความผันผวน VIX (หุ้น) และ MOVE Index (พันธบัตร)', desc: 'VIX ต่ำกว่า 15 เท่ากับตลาดสงบ | สูงกว่า 20-25 ระวังแรงขาย | MOVE พุ่งเตือนสภาพคล่องตึง', keys: ['vix', 'move'], links: [{ l: 'CBOE VIX', u: 'https://www.tradingview.com/symbols/TVC-VIX/' }] },
       { id: 12, cat: 'risk', title: 'High Yield Credit Spreads (HY OAS)', desc: 'Spread กว้างขึ้นเร็วคือสัญญาณเตือนความตึงเครียดด้านสินเชื่อก่อนตลาดหุ้นปรับฐาน', keys: ['hy_oas'], links: [{ l: 'FRED HY OAS', u: 'https://fred.stlouisfed.org/series/BAMLH0A0HYM2' }] },
       { id: 13, cat: 'risk', title: 'แนวโน้มราคาทองคำ (XAU/USD) และ Bitcoin (BTC)', desc: 'ทองคำนำสะท้อนโหมดป้องกันความเสี่ยง | BTC ไหลขึ้นสะท้อน Risk Appetite และสภาพคล่องสูง', keys: ['gold', 'btc'], links: [{ l: 'Gold Chart', u: 'https://www.tradingview.com/symbols/XAUUSD/' }] },
-      { id: 14, cat: 'growth', title: 'ตัวเลขเศรษฐกิจจริง (Initial Jobless Claims 4W, Unemployment, PMI)', desc: 'แยกให้ชัดว่าเศรษฐกิจกำลังขยายตัวแกร่งหรือเริ่มชะลอตัวลงสู่ภาวะถดถอย', keys: ['ic4wsa', 'unrate'], links: [{ l: 'FRED IC4WSA', u: 'https://fred.stlouisfed.org/series/IC4WSA' }] },
+      { id: 14, cat: 'growth', title: 'ตัวเลขเศรษฐกิจจริง (Jobless Claims, Building Permits, Industrial Prod, Real Retail Sales)', desc: 'แยกให้ชัดว่าเศรษฐกิจจริง (แรงงาน, ก่อสร้าง, ผลิต, บริโภค) กำลังขยายตัวหรือเริ่มชะลอสู่ภาวะถดถอย', keys: ['ic4wsa', 'permit', 'indpro_yoy', 'rrsfs_yoy', 'unrate'], links: [{ l: 'FRED PERMIT', u: 'https://fred.stlouisfed.org/series/PERMIT' }, { l: 'FRED INDPRO', u: 'https://fred.stlouisfed.org/series/INDPRO' }] },
       { id: 15, cat: 'growth', title: 'ข่าวภูมิรัฐศาสตร์ ภาษีการค้า และนโยบายการคลัง', desc: 'ติดตามความขัดแย้งแหล่งพลังงาน มาตรการภาษีนำเข้า และความเสี่ยงด้านงบประมาณสหรัฐฯ', keys: [], links: [{ l: 'Reuters Markets', u: 'https://www.reuters.com/markets/' }] },
       { id: 16, cat: 'verdict', title: 'สรุป Market Regime วันนี้และทบทวนสัดส่วนพอร์ต / Invalidation Rules', desc: 'ยืนยันโหมดตลาดและตรวจสอบกฎ Invalidation Triggers ก่อนตัดสินใจปรับพอร์ตหรือเปิดสถานะ', keys: [], links: [] }
     ];
@@ -865,7 +873,18 @@
       if (incoming.indicators) {
         Object.keys(out.indicators).forEach(k => {
           if (incoming.indicators[k]) {
-            out.indicators[k] = { ...out.indicators[k], ...incoming.indicators[k] };
+            // Preserve canonical V3.2 structural config (axis, weight, direction, tier, unit)
+            // so legacy localStorage/JSON never puts Gold back into the Inflation axis
+            const canonical = out.indicators[k];
+            out.indicators[k] = {
+              ...canonical,
+              ...incoming.indicators[k],
+              axis: canonical.axis,
+              weight: canonical.weight,
+              direction: canonical.direction,
+              tier: canonical.tier,
+              unit: canonical.unit
+            };
           }
         });
       }
@@ -893,6 +912,7 @@
     function createDefaultState() {
       return {
         activeTab: 'regime',
+        emaLockedToPython: false,
         mapOpts: { showLabels: true, showRaw: true, showAssets: true },
         quantFilter: { tier: 'all', axis: 'all' },
         checklistCat: 'all',
@@ -912,6 +932,7 @@
         const parsed = JSON.parse(raw);
         appState = {
           activeTab: parsed.activeTab || 'regime',
+          emaLockedToPython: Boolean(parsed.emaLockedToPython),
           mapOpts: { ...def.mapOpts, ...(parsed.mapOpts || {}) },
           quantFilter: { ...def.quantFilter, ...(parsed.quantFilter || {}) },
           checklistCat: parsed.checklistCat || 'all',
@@ -937,6 +958,8 @@
     // =========================================================================
     function getRocScales(key, unit) {
       if (key === 'nfci') return [0.30, 0.50];
+      if (key === 'permit') return [6.0, 12.0];
+      if (key === 'indpro_yoy' || key === 'rrsfs_yoy') return [1.0, 2.0];
       if (key === 'dxy') return [3.0, 6.0];
       if (key === 'vix' || key === 'move') return [22.0, 40.0];
       if (unit === '%') return [0.45, 0.90];
@@ -953,11 +976,11 @@
         liquidity: { sumW: 0, sumScore: 0, raw: 0, contribs: [] }
       };
 
-      // Pass 1: Compute weighted individual scores
+      // Pass 1: Compute weighted individual scores (skips monitor-only indicators like Gold)
       const tempItems = [];
       Object.entries(inds).forEach(([key, ind]) => {
         const ax = axes[ind.axis];
-        if (!ax) return;
+        if (!ax || !ind.weight) return;
         const [s1, s3] = getRocScales(key, ind.unit);
         const r1 = clamp((Number(ind.roc_1m) || 0) / s1, -1.5, 1.5) / 1.5;
         const r3 = clamp((Number(ind.roc_3m) || 0) / s3, -1.5, 1.5) / 1.5;
@@ -982,31 +1005,43 @@
         ax.contribs.push({ key: it.key, name: it.name, points: pts });
       });
 
-      // Smooth 20D EMA using previous 1W anchor when available
+      // Preserve true 20D EMA & trajectory from Python when untouched;
+      // Only approximate/recompute EMA when user edits values, syncs live, or simulates a preset
       const reg = appState.data.regime;
       const traj = reg.trajectory;
-      const prev1W = (Array.isArray(traj) && traj.length >= 2) ? traj[traj.length - 2] : null;
-      const blendEma = (raw, prevVal) => prevVal != null ? +(clamp(0.70 * raw + 0.30 * prevVal)).toFixed(1) : raw;
+      let gEma, iEma, lEma;
 
-      const gEma = blendEma(axes.growth.raw, prev1W?.growth);
-      const iEma = blendEma(axes.inflation.raw, prev1W?.inflation);
-      const lEma = blendEma(axes.liquidity.raw, prev1W?.liquidity);
+      if (appState.emaLockedToPython && reg.scores && reg.scores.growth_ema20 != null) {
+        gEma = +(clamp(reg.scores.growth_ema20)).toFixed(1);
+        iEma = +(clamp(reg.scores.inflation_ema20)).toFixed(1);
+        lEma = +(clamp(reg.scores.liquidity_ema20)).toFixed(1);
+        reg.scores.growth_raw = reg.scores.growth_raw != null ? +(clamp(reg.scores.growth_raw)).toFixed(1) : axes.growth.raw;
+        reg.scores.inflation_raw = reg.scores.inflation_raw != null ? +(clamp(reg.scores.inflation_raw)).toFixed(1) : axes.inflation.raw;
+        reg.scores.liquidity_raw = reg.scores.liquidity_raw != null ? +(clamp(reg.scores.liquidity_raw)).toFixed(1) : axes.liquidity.raw;
+      } else {
+        const prev1W = (Array.isArray(traj) && traj.length >= 2) ? traj[traj.length - 2] : null;
+        const blendEma = (raw, prevVal) => prevVal != null ? +(clamp(0.70 * raw + 0.30 * prevVal)).toFixed(1) : raw;
 
-      reg.scores = {
-        growth_raw: axes.growth.raw,
-        inflation_raw: axes.inflation.raw,
-        liquidity_raw: axes.liquidity.raw,
-        growth_ema20: gEma,
-        inflation_ema20: iEma,
-        liquidity_ema20: lEma
-      };
+        gEma = blendEma(axes.growth.raw, prev1W?.growth);
+        iEma = blendEma(axes.inflation.raw, prev1W?.inflation);
+        lEma = blendEma(axes.liquidity.raw, prev1W?.liquidity);
 
-      // Update final trajectory point (Now)
-      if (Array.isArray(traj) && traj.length > 0) {
-        const last = traj[traj.length - 1];
-        last.growth = gEma;
-        last.inflation = iEma;
-        last.liquidity = lEma;
+        reg.scores = {
+          growth_raw: axes.growth.raw,
+          inflation_raw: axes.inflation.raw,
+          liquidity_raw: axes.liquidity.raw,
+          growth_ema20: gEma,
+          inflation_ema20: iEma,
+          liquidity_ema20: lEma
+        };
+
+        // Update final trajectory point (Now) only in simulated/manual mode
+        if (Array.isArray(traj) && traj.length > 0) {
+          const last = traj[traj.length - 1];
+          last.growth = gEma;
+          last.inflation = iEma;
+          last.liquidity = lEma;
+        }
       }
 
       // Classify 2x2 Regime
@@ -1105,6 +1140,17 @@
       document.getElementById('hdrConfirmBadge').textContent = reg.is_transitional
         ? '⚠️ Transitional Zone (20D EMA)'
         : `Confirmed: ${reg.days_in_regime}D (20D EMA)`;
+
+      const emaSrcEl = document.getElementById('hdrEmaSourceBadge');
+      if (emaSrcEl) {
+        if (appState.emaLockedToPython) {
+          emaSrcEl.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-lg font-mono text-[10px] bg-emerald-500/15 text-emerald-300 border border-emerald-500/35';
+          emaSrcEl.textContent = '✓ True 20D EMA (Python)';
+        } else {
+          emaSrcEl.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-lg font-mono text-[10px] bg-amber-500/15 text-amber-300 border border-amber-500/35';
+          emaSrcEl.textContent = '⚡ Simulated EMA (Client)';
+        }
+      }
 
       const invBadge = document.getElementById('hdrInvalidBadge');
       invBadge.classList.toggle('hidden', breachedCount === 0);
@@ -1324,7 +1370,6 @@
           const coordLbl = `${shortLbl} (G:${p.growth >= 0 ? '+' : ''}${p.growth.toFixed(0)}, I:${p.inflation >= 0 ? '+' : ''}${p.inflation.toFixed(0)})`;
           const boxW = coordLbl.length * 6.8 + 14;
           const boxH = 22;
-          // Try 4 candidate positions around the node to avoid overlaps
           const candidates = [
             { bx: p.x + 14, by: p.y - 26 },
             { bx: p.x - boxW - 14, by: p.y - 26 },
@@ -1612,7 +1657,7 @@
       const sel = document.getElementById('ruleMetricSelect');
       if (sel.options.length === 0) {
         let opts = `<optgroup label="Valuation Bridge"><option value="equity_yield_gap">Equity Yield Gap (E/P - 10Y)</option></optgroup>`;
-        opts += `<optgroup label="24 Macro Indicators">` + Object.entries(appState.data.indicators).map(([k, v]) => `<option value="${k}">${esc(v.name)}</option>`).join('') + `</optgroup>`;
+        opts += `<optgroup label="27 Macro Indicators">` + Object.entries(appState.data.indicators).map(([k, v]) => `<option value="${k}">${esc(v.name)}</option>`).join('') + `</optgroup>`;
         opts += `<optgroup label="Cross-Asset Ratios">` + Object.entries(appState.data.cross_asset).map(([k, v]) => `<option value="${k}">${esc(v.name)}</option>`).join('') + `</optgroup>`;
         sel.innerHTML = opts;
       }
@@ -1696,19 +1741,20 @@
         const tierCls = ind.tier === 'Leading' ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'
           : ind.tier === 'Coincident' ? 'bg-sky-500/15 text-sky-300 border-sky-500/30'
           : 'bg-slate-800 text-slate-300 border-slate-700';
+        const isMonitor = ind.axis === 'monitor' || !ind.weight;
         const pts = contribMap[key] ?? 0;
         const z = Number(ind.z_score) || 0;
         const zPct = ((clamp(z, -3, 3) + 3) / 6) * 100;
 
         return `
-          <tr class="hover:bg-slate-800/40 transition">
+          <tr class="hover:bg-slate-800/40 transition ${isMonitor ? 'bg-slate-950/40' : ''}">
             <td class="py-2 px-2.5">
               <div class="font-semibold text-slate-100">${esc(ind.name)}</div>
               <div class="text-[10px] font-mono text-slate-500">${esc(ind.source)} • ${esc(ind.as_of)}</div>
             </td>
             <td class="py-2 px-2"><span class="text-[10px] font-mono px-1.5 py-0.5 rounded border ${tierCls}">${ind.tier}</span></td>
-            <td class="py-2 px-2 font-mono text-[11px] uppercase text-slate-400">${ind.axis}</td>
-            <td class="py-2 px-2 font-mono text-right text-slate-400">${ind.weight.toFixed(1)}</td>
+            <td class="py-2 px-2 font-mono text-[11px] uppercase ${isMonitor ? 'text-violet-300' : 'text-slate-400'}">${isMonitor ? 'MONITOR' : ind.axis}</td>
+            <td class="py-2 px-2 font-mono text-right text-slate-400">${isMonitor ? '—' : ind.weight.toFixed(1)}</td>
             <td class="py-2 px-2 text-right">
               <input type="number" step="any" value="${ind.value}" onchange="onQuantEdit('${key}','value',this.value)" class="w-20 bg-slate-950 border border-slate-800 focus:border-emerald-500 rounded px-1.5 py-1 font-mono text-right text-white focus:outline-none" />
             </td>
@@ -1727,7 +1773,7 @@
                 </div>
               </div>
             </td>
-            <td class="py-2 px-2.5 font-mono font-bold text-right ${pts >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${pts >= 0 ? '+' : ''}${pts.toFixed(1)}</td>
+            <td class="py-2 px-2.5 font-mono font-bold text-right ${isMonitor ? 'text-slate-500' : (pts >= 0 ? 'text-emerald-400' : 'text-rose-400')}">${isMonitor ? 'Excl.' : `${pts >= 0 ? '+' : ''}${pts.toFixed(1)}`}</td>
           </tr>`;
       }).join('');
 
@@ -1850,6 +1896,7 @@
       const n = parseFloat(rawVal);
       if (isNaN(n) || !appState.data.indicators[key]) return;
       appState.data.indicators[key][field] = n;
+      appState.emaLockedToPython = false;
       appState.data.meta.generated_at_ict = `Manual Edit (${getNowTimeStr()})`;
       saveAppState();
       renderAll();
@@ -1975,6 +2022,9 @@
       const inds = d.indicators;
       if (preset === 'goldilocks') {
         d.meta.generated_at_ict = 'Preset: Goldilocks';
+        inds.permit.value = 1610; inds.permit.roc_1m = 3.2; inds.permit.roc_3m = 7.4; inds.permit.z_score = 0.95;
+        inds.indpro_yoy.value = 2.6; inds.indpro_yoy.roc_1m = 0.5; inds.indpro_yoy.roc_3m = 1.2; inds.indpro_yoy.z_score = 0.90;
+        inds.rrsfs_yoy.value = 2.9; inds.rrsfs_yoy.roc_1m = 0.4; inds.rrsfs_yoy.roc_3m = 1.1; inds.rrsfs_yoy.z_score = 0.85;
         inds.us10y.value = 3.70; inds.us10y.roc_1m = -0.25; inds.us10y.roc_3m = -0.55; inds.us10y.z_score = -0.85;
         inds.real10y.value = 1.35; inds.real10y.roc_1m = -0.18; inds.real10y.roc_3m = -0.45; inds.real10y.z_score = -0.90;
         inds.breakeven10y.value = 2.15; inds.breakeven10y.roc_1m = -0.08; inds.breakeven10y.roc_3m = -0.18; inds.breakeven10y.z_score = -0.60;
@@ -1993,6 +2043,9 @@
         ];
       } else if (preset === 'stagflation') {
         d.meta.generated_at_ict = 'Preset: Stagflation';
+        inds.permit.value = 1280; inds.permit.roc_1m = -4.5; inds.permit.roc_3m = -9.8; inds.permit.z_score = -1.25;
+        inds.indpro_yoy.value = -1.4; inds.indpro_yoy.roc_1m = -0.7; inds.indpro_yoy.roc_3m = -1.6; inds.indpro_yoy.z_score = -1.20;
+        inds.rrsfs_yoy.value = -0.8; inds.rrsfs_yoy.roc_1m = -0.6; inds.rrsfs_yoy.roc_3m = -1.3; inds.rrsfs_yoy.z_score = -1.10;
         inds.us10y.value = 5.30; inds.us10y.roc_1m = 0.35; inds.us10y.roc_3m = 0.72; inds.us10y.z_score = 1.85;
         inds.wti.value = 98.0; inds.wti.roc_1m = 9.2; inds.wti.roc_3m = 18.5; inds.wti.z_score = 1.85;
         inds.cpi_yoy.value = 4.1; inds.cpi_yoy.roc_1m = 0.3; inds.cpi_yoy.roc_3m = 0.8; inds.cpi_yoy.z_score = 1.65;
@@ -2011,6 +2064,9 @@
         ];
       } else if (preset === 'deflation') {
         d.meta.generated_at_ict = 'Preset: Deflation Crisis';
+        inds.permit.value = 1120; inds.permit.roc_1m = -7.5; inds.permit.roc_3m = -15.2; inds.permit.z_score = -1.85;
+        inds.indpro_yoy.value = -3.8; inds.indpro_yoy.roc_1m = -1.2; inds.indpro_yoy.roc_3m = -2.6; inds.indpro_yoy.z_score = -1.90;
+        inds.rrsfs_yoy.value = -2.9; inds.rrsfs_yoy.roc_1m = -1.1; inds.rrsfs_yoy.roc_3m = -2.4; inds.rrsfs_yoy.z_score = -1.80;
         inds.us10y.value = 3.05; inds.us10y.roc_1m = -0.45; inds.us10y.roc_3m = -1.10; inds.us10y.z_score = -1.65;
         inds.real10y.value = 0.95; inds.real10y.roc_1m = -0.35; inds.real10y.roc_3m = -0.85; inds.real10y.z_score = -1.45;
         inds.wti.value = 52.0; inds.wti.roc_1m = -11.0; inds.wti.roc_3m = -22.0; inds.wti.z_score = -1.85;
@@ -2029,6 +2085,7 @@
         ];
       }
       appState.data = d;
+      appState.emaLockedToPython = false;
       saveAppState();
       renderAll();
       showToast(`โหลดสถานการณ์จำลอง: ${preset.toUpperCase()}`, '🧪');
@@ -2053,9 +2110,10 @@
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const json = await res.json();
         appState.data = mergeMacroData(DEFAULT_MACRO_DATA, json);
+        appState.emaLockedToPython = Boolean(json?.regime?.scores?.growth_ema20 != null);
         saveAppState();
         renderAll();
-        if (!silent) showToast('โหลด ./macro_data.json สำเร็จ', '📦');
+        if (!silent) showToast('โหลด ./macro_data.json (True 20D EMA) สำเร็จ', '📦');
       } catch (_) {
         if (!silent) showToast('ไม่พบ ./macro_data.json ในโฟลเดอร์ (ใช้ปุ่ม Upload JSON แทนได้)', '⚠️');
       }
@@ -2069,9 +2127,10 @@
         try {
           const json = JSON.parse(ev.target.result);
           appState.data = mergeMacroData(DEFAULT_MACRO_DATA, json);
+          appState.emaLockedToPython = Boolean(json?.regime?.scores?.growth_ema20 != null);
           saveAppState();
           renderAll();
-          showToast(`นำเข้า ${file.name} สำเร็จ`, '📂');
+          showToast(`นำเข้า ${file.name} (True 20D EMA) สำเร็จ`, '📂');
         } catch (_) { showToast('รูปแบบไฟล์ JSON ไม่ถูกต้อง', '❌'); }
       };
       reader.readAsText(file);
@@ -2124,6 +2183,7 @@
 
       await Promise.allSettled(tasks);
       if (ok > 0) {
+        appState.emaLockedToPython = false;
         appState.data.meta.generated_at_ict = `Live Sync (${getNowTimeStr()})`;
         saveAppState();
         renderAll();
@@ -2147,62 +2207,4 @@
         `### ${REGIME_CATALOG[reg.code].emoji} Macro Quant Regime: **${reg.current}** (${reg.confidence_pct}%)`,
         `**Status:** ${reg.is_transitional ? 'Transitional' : `Confirmed ${reg.days_in_regime}D (20D EMA)`} | **Thesis:** ${breached.length ? `🚨 INVALIDATED (${breached.length} Breached)` : '✅ VALID'}`,
         `**EMA20 Scores:** Growth \`${sc.growth_ema20}\` | Inflation \`${sc.inflation_ema20}\` | Liquidity \`${sc.liquidity_ema20}\``,
-        `**Valuation Bridge:** Fwd P/E \`${vb.sp500_fwd_pe}x\` | E/P \`${vb.sp500_ey}%\` | US10Y \`${vb.us10y}%\` | Yield Gap \`${vb.equity_yield_gap}%\``,
-        `**Key Metrics:** HY OAS \`${inds.hy_oas.value}%\` | NFCI \`${inds.nfci.value}\` | SOFR-IORB \`${inds.sofr_iorb.value}bps\` | WTI \`$${inds.wti.value}\` | DXY \`${inds.dxy.value}\` | SPY-TLT Corr \`${appState.data.cross_asset.spy_tlt_corr60.value}\``,
-        `**Core Thesis:** ${appState.thesis.title}`
-      ].join('\n');
-
-      const ta = document.createElement('textarea');
-      ta.value = md;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      try { document.execCommand('copy'); showToast('คัดลอกรายงาน Markdown/Discord แล้ว', '📋'); }
-      catch (_) { showToast('ไม่สามารถคัดลอกได้', '⚠️'); }
-      document.body.removeChild(ta);
-    }
-
-    function exportFullStateJson() {
-      const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `macro-quant-board-${new Date().toISOString().slice(0, 10)}.json`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      showToast('ส่งออกไฟล์ JSON เรียบร้อย', '⬇️');
-    }
-
-    // =========================================================================
-    // 9. HELPERS & INIT
-    // =========================================================================
-    function esc(s) { return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
-    function getNowTimeStr() { return new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }); }
-
-    let toastTimer;
-    function showToast(msg, icon = '✅') {
-      const el = document.getElementById('toastEl');
-      document.getElementById('toastMsg').textContent = msg;
-      document.getElementById('toastIcon').textContent = icon;
-      el.classList.remove('translate-y-16', 'opacity-0');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.add('translate-y-16', 'opacity-0'), 3000);
-    }
-
-    window.addEventListener('DOMContentLoaded', () => {
-      loadAppState();
-      renderAll();
-      if (location.protocol.startsWith('http')) {
-        reloadMacroJson(true);
-      }
-    });
-
-    window.addEventListener('keydown', e => {
-      if (e.key === 'Escape') closeMapModal();
-    });
-  </script>
-</body>
-</html>
+        `**Valuation Bridge:** Fwd P/E \`${vb.sp500_fwd_pe}x\` | E/P \`${vb.sp500_ey}%\` | US10Y \`${vb.us10y}%\` | Yield Gap \`${vb.equity_

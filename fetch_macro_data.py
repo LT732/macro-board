@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """
-Free Macro Quant Data Fetcher (FRED Public CSV + Yahoo Finance)
-===============================================================
+Free Macro Quant Data Fetcher (FRED Public CSV + Yahoo Finance) — V3.2
+======================================================================
 สร้างไฟล์ `macro_data.json` แบบฟรี 100% ไม่ต้องใช้ API Key เพื่อใช้งานร่วมกับ
-`macro_regime_board.html` (V3.1 Quant Edition)
+`macro_regime_board.html` (V3.2 Quant Edition)
 
-แหล่งข้อมูลฟรีที่ใช้:
-  1. FRED Public CSV (https://fred.stlouisfed.org/graph/fredgraph.csv?id=...)
-  2. Yahoo Finance ผ่านไลบรารี `yfinance`
+อัปเกรดใน V3.2:
+  - เพิ่มตัวชี้วัดเศรษฐกิจจริง 3 ตัวฟรีจาก FRED: PERMIT (Leading), INDPRO YoY (Coincident), RRSFS YoY (Coincident)
+  - ถอด Gold ออกจากสูตรคำนวณแกน Inflation (ปรับเป็น axis="monitor", weight=0.0) เพื่อลดการหักล้างกับ Real Yield
+  - คงการคำนวณ True 20D EMA (ewm span=20) สำหรับทุกจุดบนกราฟ Trajectory
 
 วิธีติดตั้งไลบรารี (ครั้งเดียว):
   pip install pandas numpy requests yfinance
@@ -26,7 +27,7 @@ import math
 import os
 import sys
 from datetime import datetime, timedelta, timezone
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List, Tuple
 
 import numpy as np
 import pandas as pd
@@ -42,7 +43,7 @@ except ImportError:
     sys.exit(1)
 
 # =============================================================================
-# 1. CONFIGURATION & INDICATOR METADATA (MATCHES macro_regime_board.html V3.1)
+# 1. CONFIGURATION & INDICATOR METADATA (MATCHES macro_regime_board.html V3.2)
 # =============================================================================
 LOOKBACK_YEARS = 4  # ดึงย้อนหลัง 4 ปี เพื่อให้คำนวณ Rolling 3Y Z-Score และ YoY ได้ครบ
 ZSCORE_WINDOW_DAYS = 756  # ~3 ปี (252 วันทำการ x 3)
@@ -55,7 +56,7 @@ TIER_MULTIPLIER = {
     "Lagging": 0.35,
 }
 
-# นิยามทั้ง 24 ตัวชี้วัดให้ตรงกับ schema ของหน้าเว็บ V3.1
+# นิยามทั้ง 27 ตัวชี้วัดให้ตรงกับ schema ของหน้าเว็บ V3.2 (26 Active + 1 Monitor-only Gold)
 # roc_mode: "diff" = ผลต่างตรง (เช่น % point, bps, NFCI) | "pct" = เปอร์เซ็นต์การเปลี่ยนแปลง
 INDICATOR_META: Dict[str, dict] = {
     "us10y":        {"name": "US 10Y Treasury Yield",    "unit": "%",   "tier": "Coincident", "axis": "inflation", "weight": 1.4, "direction":  1, "roc_mode": "diff", "source": "Yahoo ^TNX / FRED DGS10", "dec": 2},
@@ -69,10 +70,13 @@ INDICATOR_META: Dict[str, dict] = {
     "sofr_iorb":    {"name": "SOFR - IORB Spread",       "unit": "bps", "tier": "Leading",    "axis": "liquidity", "weight": 1.4, "direction": -1, "roc_mode": "diff", "source": "FRED SOFR-IORB",          "dec": 1},
     "hy_oas":       {"name": "HY Credit Spread (OAS)",   "unit": "%",   "tier": "Leading",    "axis": "growth",    "weight": 1.8, "direction": -1, "roc_mode": "diff", "source": "FRED BAMLH0A0HYM2",       "dec": 2},
     "ic4wsa":       {"name": "Initial Jobless Claims 4W","unit": "K",   "tier": "Leading",    "axis": "growth",    "weight": 1.5, "direction": -1, "roc_mode": "pct",  "source": "FRED IC4WSA",             "dec": 1},
+    "permit":       {"name": "US Building Permits",      "unit": "K",   "tier": "Leading",    "axis": "growth",    "weight": 1.4, "direction":  1, "roc_mode": "pct",  "source": "FRED PERMIT",             "dec": 0},
+    "indpro_yoy":   {"name": "US Industrial Prod YoY",   "unit": "%",   "tier": "Coincident", "axis": "growth",    "weight": 1.3, "direction":  1, "roc_mode": "diff", "source": "FRED INDPRO",             "dec": 2},
+    "rrsfs_yoy":    {"name": "US Real Retail Sales YoY", "unit": "%",   "tier": "Coincident", "axis": "growth",    "weight": 1.3, "direction":  1, "roc_mode": "diff", "source": "FRED RRSFS",              "dec": 2},
     "wti":          {"name": "WTI Crude Oil",            "unit": "$",   "tier": "Leading",    "axis": "inflation", "weight": 1.6, "direction":  1, "roc_mode": "pct",  "source": "Yahoo CL=F",              "dec": 2},
     "brent":        {"name": "Brent Crude Oil",          "unit": "$",   "tier": "Leading",    "axis": "inflation", "weight": 1.2, "direction":  1, "roc_mode": "pct",  "source": "Yahoo BZ=F",              "dec": 2},
     "copper":       {"name": "Copper Futures (HG)",      "unit": "$",   "tier": "Leading",    "axis": "growth",    "weight": 1.4, "direction":  1, "roc_mode": "pct",  "source": "Yahoo HG=F",              "dec": 2},
-    "gold":         {"name": "Gold (XAU/USD)",           "unit": "$",   "tier": "Coincident", "axis": "inflation", "weight": 0.9, "direction":  1, "roc_mode": "pct",  "source": "Yahoo GC=F",              "dec": 0},
+    "gold":         {"name": "Gold (XAU/USD)",           "unit": "$",   "tier": "Coincident", "axis": "monitor",   "weight": 0.0, "direction":  1, "roc_mode": "pct",  "source": "Yahoo GC=F (Monitor Only)", "dec": 0},
     "dxy":          {"name": "US Dollar Index (DXY)",    "unit": "idx", "tier": "Coincident", "axis": "liquidity", "weight": 1.3, "direction": -1, "roc_mode": "pct",  "source": "Yahoo DX-Y.NYB",          "dec": 2},
     "usdjpy":       {"name": "USD/JPY",                  "unit": "¥",   "tier": "Coincident", "axis": "liquidity", "weight": 0.8, "direction": -1, "roc_mode": "pct",  "source": "Yahoo JPY=X",             "dec": 2},
     "usdthb":       {"name": "USD/THB",                  "unit": "฿",   "tier": "Coincident", "axis": "liquidity", "weight": 0.6, "direction": -1, "roc_mode": "pct",  "source": "Yahoo THB=X",             "dec": 2},
@@ -144,7 +148,7 @@ def fetch_fred_series(series_id: str, start_date: str) -> pd.Series:
         resp = requests.get(
             url,
             timeout=HTTP_TIMEOUT,
-            headers={"User-Agent": "MacroQuantBoard/3.1 (Free FRED CSV Fetcher)"},
+            headers={"User-Agent": "MacroQuantBoard/3.2 (Free FRED CSV Fetcher)"},
         )
         resp.raise_for_status()
         df = pd.read_csv(io.StringIO(resp.text))
@@ -191,9 +195,13 @@ def fetch_yahoo_closes(tickers: List[str], start_date: str) -> Dict[str, pd.Seri
                 if sym in raw.columns.get_level_values(0):
                     sub = raw[sym]
                     col = "Close" if "Close" in sub.columns else sub.columns[0]
-                    series = pd.to_numeric(sub[col], errors="coerce").dropna()
+                    col_data = sub[col].squeeze()
+                    if isinstance(col_data, pd.Series):
+                        series = pd.to_numeric(col_data, errors="coerce").dropna()
             elif not raw.empty and "Close" in raw.columns and len(tickers) == 1:
-                series = pd.to_numeric(raw["Close"], errors="coerce").dropna()
+                col_data = raw["Close"].squeeze()
+                if isinstance(col_data, pd.Series):
+                    series = pd.to_numeric(col_data, errors="coerce").dropna()
         except Exception:
             series = pd.Series(dtype=float, name=sym)
 
@@ -276,6 +284,10 @@ def get_roc_scales(key: str, unit: str) -> Tuple[float, float]:
     """เกณฑ์สเกล RoC 1M และ 3M (ตรงกับ getRocScales ใน macro_regime_board.html)"""
     if key == "nfci":
         return (0.30, 0.50)
+    if key == "permit":
+        return (6.0, 12.0)
+    if key in ("indpro_yoy", "rrsfs_yoy"):
+        return (1.0, 2.0)
     if key == "dxy":
         return (3.0, 6.0)
     if key in ("vix", "move"):
@@ -321,6 +333,7 @@ def build_macro_data() -> dict:
         "DGS10", "T10Y3M", "T10Y2Y", "DFII10", "T10YIE",
         "WALCL", "WTREGEN", "RRPONTSYD", "NFCI", "WRESBAL",
         "SOFR", "IORB", "BAMLH0A0HYM2", "IC4WSA",
+        "PERMIT", "INDPRO", "RRSFS",
         "CPIAUCSL", "PCEPILFE", "UNRATE",
         "DCOILWTICO", "DCOILBRENTEU", "DEXJPUS", "DEXTHUS", "VIXCLS",
     ]
@@ -339,7 +352,7 @@ def build_macro_data() -> dict:
     # Business-day master calendar up to today
     bdays = pd.bdate_range(start=start_date, end=now_utc.strftime("%Y-%m-%d"))
 
-    # 3) Assemble Derived & Fallback Series for all 24 Indicators
+    # 3) Assemble Derived & Fallback Series for all 27 Indicators
     raw_map: Dict[str, pd.Series] = {}
     raw_map["us10y"] = first_valid_series(yfd["^TNX"], fred["DGS10"])
     raw_map["t10y3m"] = fred["T10Y3M"]
@@ -382,6 +395,11 @@ def build_macro_data() -> dict:
         raw_map["ic4wsa"] = fred["IC4WSA"] / (1000.0 if ic_med > 10_000 else 1.0)
     else:
         raw_map["ic4wsa"] = pd.Series(dtype=float)
+
+    # Hard Activity Data (PERMIT in K SAAR, INDPRO YoY %, RRSFS YoY %)
+    raw_map["permit"] = fred["PERMIT"]
+    raw_map["indpro_yoy"] = (fred["INDPRO"].pct_change(12) * 100.0).dropna() if not fred["INDPRO"].empty else pd.Series(dtype=float)
+    raw_map["rrsfs_yoy"] = (fred["RRSFS"].pct_change(12) * 100.0).dropna() if not fred["RRSFS"].empty else pd.Series(dtype=float)
 
     raw_map["wti"] = first_valid_series(yfd["CL=F"], fred["DCOILWTICO"])
     raw_map["brent"] = first_valid_series(yfd["BZ=F"], fred["DCOILBRENTEU"])
@@ -607,7 +625,7 @@ def build_macro_data() -> dict:
         "meta": {
             "generated_at_utc": now_utc.strftime("%Y-%m-%dT%H:%M:%SZ"),
             "generated_at_ict": now_ict.strftime("%Y-%m-%d %H:%M ICT"),
-            "version": "3.1-quant-python",
+            "version": "3.2-quant-python",
             "data_sources": ["FRED Public CSV", "Yahoo Finance (yfinance)"],
         },
         "regime": {
