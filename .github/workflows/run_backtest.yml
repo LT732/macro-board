@@ -1,0 +1,48 @@
+name: Run Macro Historical Backtest (15Y)
+
+on:
+  workflow_dispatch:
+    inputs:
+      years:
+        description: 'จำนวนปีย้อนหลัง (เช่น 15 หรือ 10)'
+        required: true
+        default: '15'
+      confirm_days:
+        description: 'จำนวนวันทำการยืนยัน Regime (แนะนำ 5)'
+        required: true
+        default: '5'
+
+permissions:
+  contents: write
+
+jobs:
+  run-backtest:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Python packages
+        run: pip install --no-cache-dir pandas numpy requests yfinance matplotlib
+
+      - name: Execute Historical Backtest
+        run: python backtest_macro_regime.py --years ${{ github.event.inputs.years || '15' }} --confirm-days ${{ github.event.inputs.confirm_days || '5' }}
+
+      - name: Upload Backtest Artifacts (Charts & CSV)
+        uses: actions/upload-artifact@v4
+        with:
+          name: backtest-results
+          path: backtest_output/
+
+      - name: Commit summary & chart to repository
+        run: |
+          git config --local user.name "github-actions[bot]"
+          git config --local user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add backtest_output/backtest_summary.md backtest_output/backtest_charts.png backtest_output/backtest_metrics_5state.csv backtest_output/backtest_playbook_summary.csv
+          git diff --staged --quiet || git commit -m "chore: update 15Y macro regime backtest results"
+          git push
