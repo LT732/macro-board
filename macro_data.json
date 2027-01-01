@@ -1,7 +1,7 @@
 {
   "meta": {
-    "generated_at_utc": "2027-01-01T07:25:56Z",
-    "generated_at_ict": "2027-01-01 14:25 ICT",
+    "generated_at_utc": "2027-01-01T21:25:12Z",
+    "generated_at_ict": "2027-01-02 04:25 ICT",
     "version": "3.2-quant-python",
     "data_sources": [
       "FRED Public CSV",
@@ -18,10 +18,10 @@
     "scores": {
       "growth_raw": 1.8,
       "inflation_raw": 4.7,
-      "liquidity_raw": -22.4,
+      "liquidity_raw": -23.1,
       "growth_ema20": -5.9,
       "inflation_ema20": -0.1,
-      "liquidity_ema20": -20.6
+      "liquidity_ema20": -20.7
     },
     "trajectory": [
       {
@@ -50,7 +50,7 @@
         "date": "2027-01-01",
         "growth": -5.9,
         "inflation": -0.1,
-        "liquidity": -20.6
+        "liquidity": -20.7
       }
     ],
     "tail_risk_alerts": []
@@ -385,10 +385,10 @@
       "axis": "liquidity",
       "weight": 1.0,
       "direction": 1,
-      "value": 49263.0,
-      "roc_1m": -6.63,
-      "roc_3m": -42.42,
-      "z_score": -1.64,
+      "value": 47742.0,
+      "roc_1m": -9.51,
+      "roc_3m": -44.2,
+      "z_score": -1.72,
       "as_of": "2027-01-01",
       "source": "Yahoo BTC-USD"
     },
